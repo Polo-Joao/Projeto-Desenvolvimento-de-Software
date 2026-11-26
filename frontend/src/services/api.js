@@ -13,6 +13,7 @@ async function requisitar(caminho, opcoes) {
   if (!resposta.ok) {
     throw new Error(await extrairMensagemErro(resposta));
   }
+  if (resposta.status === 204) return null; // DELETE não devolve corpo
   return resposta.json();
 }
 
@@ -30,7 +31,16 @@ async function extrairMensagemErro(resposta) {
   return `Erro ${resposta.status} ao falar com a API.`;
 }
 
-export const listarDoacoes = () => requisitar("/doacoes");
+export const listarDoacoes = ({ categoria = "", regiao = "" } = {}) => {
+  const params = new URLSearchParams();
+  if (categoria) params.set("categoria", categoria);
+  if (regiao) params.set("regiao", regiao);
+  const query = params.toString();
+  return requisitar(query ? `/doacoes?${query}` : "/doacoes");
+};
+
+export const excluirDoacao = (id) =>
+  requisitar(`/doacoes/${id}`, { method: "DELETE" });
 
 export const criarDoacao = (dados) =>
   requisitar("/doacoes", {

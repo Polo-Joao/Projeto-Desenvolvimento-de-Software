@@ -1,4 +1,4 @@
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
@@ -26,8 +26,18 @@ def home():
 
 # Consulta as doações
 @app.get("/doacoes", response_model=list[DoacaoResponse])
-def listar_doacoes(db: Session = Depends(get_db)):
-    return db.query(models.Doacao).all()
+def listar_doacoes(
+    categoria: str | None = None,
+    regiao: str | None = None,
+    db: Session = Depends(get_db),
+):
+    consulta = db.query(models.Doacao)
+    # ilike: ignora maiúsculas/minúsculas e aceita trecho do texto
+    if categoria:
+        consulta = consulta.filter(models.Doacao.categoria.ilike(f"%{categoria}%"))
+    if regiao:
+        consulta = consulta.filter(models.Doacao.regiao.ilike(f"%{regiao}%"))
+    return consulta.all()
 
 
 # Publica uma doação
@@ -39,3 +49,14 @@ def criar_doacao(dados: DoacaoCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(doacao)
     return doacao
+
+
+# Remove uma doação (ex.: já foi entregue)
+@app.delete("/doacoes/{doacao_id}", status_code=204)
+def excluir_doacao(doacao_id: int, db: Session = Depends(get_db)):
+    doacao = db.get(models.Doacao, doacao_id)
+    if doacao is None:
+        raise HTTPException(status_code=404, detail="Doação não encontrada.")
+
+    db.delete(doacao)
+    db.commit()

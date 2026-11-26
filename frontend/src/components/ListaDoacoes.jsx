@@ -1,4 +1,4 @@
-function ListaDoacoes({ doacoes }) {
+function ListaDoacoes({ doacoes, aoExcluir }) {
   if (doacoes.length === 0) {
     return <p>Nenhuma doação disponível no momento.</p>;
   }
@@ -11,6 +11,9 @@ function ListaDoacoes({ doacoes }) {
           <p>{doacao.descricao}</p>
           <p>Categoria: {doacao.categoria}</p>
           {doacao.regiao && <p>Região: {doacao.regiao}</p>}
+          <button type="button" onClick={() => aoExcluir(doacao.id)}>
+            Excluir
+          </button>
         </article>
       ))}
     </section>

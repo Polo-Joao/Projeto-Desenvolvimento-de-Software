@@ -76,6 +76,32 @@ class TestDoacoesAPI(unittest.TestCase):
         res = self.client.post("/doacoes", json={"titulo": "Oi", "descricao": "abc", "categoria": "x"})
         self.assertEqual(res.status_code, 422)
 
+    def test_excluir_doacao(self):
+        payload = {"titulo": "Cadeira", "descricao": "Madeira boa", "categoria": "Moveis"}
+        criada = self.client.post("/doacoes", json=payload).json()
+
+        res = self.client.delete(f"/doacoes/{criada['id']}")
+        self.assertEqual(res.status_code, 204)
+        self.assertEqual(self.client.get("/doacoes").json(), [])
+
+    def test_excluir_inexistente_retorna_404(self):
+        res = self.client.delete("/doacoes/999")
+        self.assertEqual(res.status_code, 404)
+
+    def test_filtrar_por_categoria_e_regiao(self):
+        base = {"descricao": "Em bom estado"}
+        self.client.post("/doacoes", json={**base, "titulo": "Bike", "categoria": "Esportes", "regiao": "Centro"})
+        self.client.post("/doacoes", json={**base, "titulo": "Mesa", "categoria": "Moveis", "regiao": "Norte"})
+
+        por_categoria = self.client.get("/doacoes", params={"categoria": "esport"}).json()
+        self.assertEqual([d["titulo"] for d in por_categoria], ["Bike"])
+
+        por_regiao = self.client.get("/doacoes", params={"regiao": "norte"}).json()
+        self.assertEqual([d["titulo"] for d in por_regiao], ["Mesa"])
+
+        sem_filtro = self.client.get("/doacoes").json()
+        self.assertEqual(len(sem_filtro), 2)
+
     def test_cors_preflight_frontend(self):
         res = self.client.options(
             "/doacoes",

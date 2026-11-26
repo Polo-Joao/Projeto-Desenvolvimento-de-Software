@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-import { criarDoacao, listarDoacoes } from "./api.js";
+import { criarDoacao, excluirDoacao, listarDoacoes } from "./api.js";
 
 const fetchOriginal = globalThis.fetch;
 
@@ -16,6 +16,17 @@ describe("services/api", () => {
     assert.deepEqual(await listarDoacoes(), lista);
   });
 
+  it("listarDoacoes envia filtros como query string", async () => {
+    let urlChamada;
+    globalThis.fetch = async (url) => {
+      urlChamada = url;
+      return { ok: true, json: async () => [] };
+    };
+
+    await listarDoacoes({ categoria: "Livros", regiao: "" });
+    assert.match(urlChamada, /\/doacoes\?categoria=Livros$/);
+  });
+
   it("criarDoacao envia POST JSON e retorna item criado", async () => {
     let chamado;
     globalThis.fetch = async (url, opcoes) => {
@@ -27,6 +38,18 @@ describe("services/api", () => {
     assert.equal(res.id, 1);
     assert.equal(chamado.opcoes.method, "POST");
     assert.match(chamado.url, /\/doacoes$/);
+  });
+
+  it("excluirDoacao envia DELETE e aceita resposta 204", async () => {
+    let chamado;
+    globalThis.fetch = async (url, opcoes) => {
+      chamado = { url, opcoes };
+      return { ok: true, status: 204 };
+    };
+
+    assert.equal(await excluirDoacao(7), null);
+    assert.equal(chamado.opcoes.method, "DELETE");
+    assert.match(chamado.url, /\/doacoes\/7$/);
   });
 
   it("formata erros 422 do FastAPI em texto legivel", async () => {
