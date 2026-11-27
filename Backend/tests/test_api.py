@@ -8,6 +8,8 @@ from sqlalchemy.pool import StaticPool
 from app.database import Base, get_db
 from app.main import app
 
+IMG = "data:image/png;base64,iVBORw0KGgo="
+
 
 class TestDoacoesAPI(unittest.TestCase):
     def setUp(self):
@@ -35,63 +37,138 @@ class TestDoacoesAPI(unittest.TestCase):
         Base.metadata.drop_all(bind=self.engine)
         self.engine.dispose()
 
+    def autenticar(self, nome="Ana", email="ana@vizinhos.com", senha="123456"):
+        res = self.client.post("/auth/cadastro", json={"nome": nome, "email": email, "senha": senha})
+        self.assertEqual(res.status_code, 201)
+        dados = res.json()
+        return {"Authorization": f"Bearer {dados['token']}"}, dados["usuario"]
+
     def test_home(self):
         res = self.client.get("/")
         self.assertEqual(res.status_code, 200)
         self.assertIn("mensagem", res.json())
 
-    def test_listar_vazio_inicialmente(self):
-        res = self.client.get("/doacoes")
-        self.assertEqual(res.status_code, 200)
-        self.assertEqual(res.json(), [])
+    def test_cadastro_e_login(self):
+        res_cad = self.client.post(
+            "/auth/cadastro",
+            json={"nome": "Carlos", "email": "carlos@teste.com", "senha": "123456"},
+        )
+        self.assertEqual(res_cad.status_code, 201)
+
+        # E-mail duplicado deve retornar 409
+        duplicado = self.client.post(
+            "/auth/cadastro",
+            json={"nome": "Outro", "email": "carlos@teste.com", "senha": "123456"},
+        )
+        self.assertEqual(duplicado.status_code, 409)
+
+        # Login com senha certa e errada
+        res_login = self.client.post("/auth/login", json={"email": "carlos@teste.com", "senha": "123456"})
+        self.assertEqual(res_login.status_code, 200)
+        self.assertIn("token", res_login.json())
+
+        res_errado = self.client.post("/auth/login", json={"email": "carlos@teste.com", "senha": "000000"})
+        self.assertEqual(res_errado.status_code, 401)
+
+    def test_visitante_pode_ver_mas_nao_interagir(self):
+        res_get = self.client.get("/doacoes")
+        self.assertEqual(res_get.status_code, 200)
+        self.assertEqual(res_get.json(), [])
+
+        payload = {"titulo": "Bicicleta", "descricao": "Aro 16 boa", "categoria": "Esportes", "imagem": IMG}
+        self.assertEqual(self.client.post("/doacoes", json=payload).status_code, 401)
+        self.assertEqual(self.client.delete("/doacoes/1").status_code, 401)
 
     def test_criar_e_listar_doacao(self):
+        headers, usuario = self.autenticar()
         payload = {
             "titulo": "Bicicleta infantil",
             "descricao": "Aro 16 em bom estado",
             "categoria": "Esportes",
             "regiao": "Centro",
+            "imagem": IMG,
         }
-        res_post = self.client.post("/doacoes", json=payload)
+        res_post = self.client.post("/doacoes", json=payload, headers=headers)
         self.assertEqual(res_post.status_code, 201)
         criada = res_post.json()
         self.assertEqual(criada["id"], 1)
-        self.assertEqual(criada["titulo"], payload["titulo"])
+        self.assertEqual(criada["usuario_id"], usuario["id"])
+        self.assertEqual(criada["autor_nome"], "Ana")
 
+        # Visitante sem header ainda consegue listar
         res_get = self.client.get("/doacoes")
         self.assertEqual(res_get.status_code, 200)
         self.assertEqual(res_get.json(), [criada])
 
     def test_criar_sem_regiao_opcional(self):
+        headers, _ = self.autenticar()
         payload = {
             "titulo": "Livros didaticos",
             "descricao": "Colecao completa de matematica",
             "categoria": "Livros",
+            "imagem": IMG,
         }
-        res = self.client.post("/doacoes", json=payload)
+        res = self.client.post("/doacoes", json=payload, headers=headers)
         self.assertEqual(res.status_code, 201)
         self.assertIsNone(res.json()["regiao"])
 
+    def test_imagem_e_obrigatoria_e_deve_ser_imagem(self):
+        headers, _ = self.autenticar()
+        base = {"titulo": "Sofa", "descricao": "Sofa de 3 lugares", "categoria": "Moveis"}
+
+        sem_imagem = self.client.post("/doacoes", json=base, headers=headers)
+        self.assertEqual(sem_imagem.status_code, 422)
+
+        nao_imagem = self.client.post(
+            "/doacoes",
+            json={**base, "imagem": "data:text/html;base64,AAAA"},
+            headers=headers,
+        )
+        self.assertEqual(nao_imagem.status_code, 422)
+
     def test_validacao_rejeita_campos_curtos(self):
-        res = self.client.post("/doacoes", json={"titulo": "Oi", "descricao": "abc", "categoria": "x"})
+        headers, _ = self.autenticar()
+        res = self.client.post(
+            "/doacoes",
+            json={"titulo": "Oi", "descricao": "abc", "categoria": "x", "imagem": IMG},
+            headers=headers,
+        )
         self.assertEqual(res.status_code, 422)
 
-    def test_excluir_doacao(self):
-        payload = {"titulo": "Cadeira", "descricao": "Madeira boa", "categoria": "Moveis"}
-        criada = self.client.post("/doacoes", json=payload).json()
+    def test_excluir_doacao_apenas_pelo_dono(self):
+        headers_ana, _ = self.autenticar("Ana", "ana@vizinhos.com")
+        headers_beto, _ = self.autenticar("Beto", "beto@vizinhos.com")
 
-        res = self.client.delete(f"/doacoes/{criada['id']}")
+        payload = {"titulo": "Cadeira", "descricao": "Madeira boa", "categoria": "Moveis", "imagem": IMG}
+        criada = self.client.post("/doacoes", json=payload, headers=headers_ana).json()
+
+        # Outro usuário não pode excluir (403)
+        res_proibido = self.client.delete(f"/doacoes/{criada['id']}", headers=headers_beto)
+        self.assertEqual(res_proibido.status_code, 403)
+
+        # A dona consegue excluir (204)
+        res = self.client.delete(f"/doacoes/{criada['id']}", headers=headers_ana)
         self.assertEqual(res.status_code, 204)
         self.assertEqual(self.client.get("/doacoes").json(), [])
 
     def test_excluir_inexistente_retorna_404(self):
-        res = self.client.delete("/doacoes/999")
+        headers, _ = self.autenticar()
+        res = self.client.delete("/doacoes/999", headers=headers)
         self.assertEqual(res.status_code, 404)
 
     def test_filtrar_por_categoria_e_regiao(self):
-        base = {"descricao": "Em bom estado"}
-        self.client.post("/doacoes", json={**base, "titulo": "Bike", "categoria": "Esportes", "regiao": "Centro"})
-        self.client.post("/doacoes", json={**base, "titulo": "Mesa", "categoria": "Moveis", "regiao": "Norte"})
+        headers, _ = self.autenticar()
+        base = {"descricao": "Em bom estado", "imagem": IMG}
+        self.client.post(
+            "/doacoes",
+            json={**base, "titulo": "Bike", "categoria": "Esportes", "regiao": "Centro"},
+            headers=headers,
+        )
+        self.client.post(
+            "/doacoes",
+            json={**base, "titulo": "Mesa", "categoria": "Moveis", "regiao": "Norte"},
+            headers=headers,
+        )
 
         por_categoria = self.client.get("/doacoes", params={"categoria": "esport"}).json()
         self.assertEqual([d["titulo"] for d in por_categoria], ["Bike"])
@@ -101,6 +178,30 @@ class TestDoacoesAPI(unittest.TestCase):
 
         sem_filtro = self.client.get("/doacoes").json()
         self.assertEqual(len(sem_filtro), 2)
+
+    def test_conversa_entre_usuarios_bloqueada_para_visitante(self):
+        headers_ana, _ = self.autenticar("Ana", "ana@vizinhos.com")
+        headers_beto, _ = self.autenticar("Beto", "beto@vizinhos.com")
+
+        payload = {"titulo": "Violao", "descricao": "Violao acustico", "categoria": "Musica", "imagem": IMG}
+        doacao = self.client.post("/doacoes", json=payload, headers=headers_ana).json()
+        url = f"/doacoes/{doacao['id']}/mensagens"
+
+        # Visitante sem login recebe 401 tanto para ler quanto para enviar
+        self.assertEqual(self.client.get(url).status_code, 401)
+        self.assertEqual(self.client.post(url, json={"texto": "Oi!"}).status_code, 401)
+
+        # Beto envia pergunta e Ana responde
+        r1 = self.client.post(url, json={"texto": "Ainda esta disponivel?"}, headers=headers_beto)
+        self.assertEqual(r1.status_code, 201)
+        self.assertEqual(r1.json()["autor_nome"], "Beto")
+
+        r2 = self.client.post(url, json={"texto": "Sim, pode buscar hoje!"}, headers=headers_ana)
+        self.assertEqual(r2.status_code, 201)
+        self.assertEqual(r2.json()["autor_nome"], "Ana")
+
+        lista = self.client.get(url, headers=headers_beto).json()
+        self.assertEqual([m["texto"] for m in lista], ["Ainda esta disponivel?", "Sim, pode buscar hoje!"])
 
     def test_cors_preflight_frontend(self):
         res = self.client.options(

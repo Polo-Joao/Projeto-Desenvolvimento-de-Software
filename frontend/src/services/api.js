@@ -1,9 +1,37 @@
 const API_URL = import.meta.env?.VITE_API_URL ?? "http://127.0.0.1:8000";
+const CHAVE_SESSAO = "vizinhos_sessao";
+let sessaoMemoria = null;
 
-async function requisitar(caminho, opcoes) {
+export function obterSessao() {
+  try {
+    const salvo = globalThis.localStorage?.getItem(CHAVE_SESSAO);
+    if (salvo) return JSON.parse(salvo);
+  } catch {
+    // ambiente sem localStorage (ex.: testes no Node)
+  }
+  return sessaoMemoria;
+}
+
+export function salvarSessao(sessao) {
+  sessaoMemoria = sessao;
+  try {
+    if (sessao) globalThis.localStorage?.setItem(CHAVE_SESSAO, JSON.stringify(sessao));
+    else globalThis.localStorage?.removeItem(CHAVE_SESSAO);
+  } catch {
+    // ambiente sem localStorage
+  }
+}
+
+async function requisitar(caminho, opcoes = {}) {
+  const sessao = obterSessao();
+  const headers = { ...opcoes.headers };
+  if (sessao?.token) {
+    headers.Authorization = `Bearer ${sessao.token}`;
+  }
+
   let resposta;
   try {
-    resposta = await fetch(`${API_URL}${caminho}`, opcoes);
+    resposta = await fetch(`${API_URL}${caminho}`, { ...opcoes, headers });
   } catch {
     throw new Error(
       "Não foi possível conectar à API. Verifique se o backend está funcionando.",
@@ -31,6 +59,28 @@ async function extrairMensagemErro(resposta) {
   return `Erro ${resposta.status} ao falar com a API.`;
 }
 
+export const cadastrarUsuario = async (dados) => {
+  const sessao = await requisitar("/auth/cadastro", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dados),
+  });
+  salvarSessao(sessao);
+  return sessao;
+};
+
+export const loginUsuario = async (dados) => {
+  const sessao = await requisitar("/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dados),
+  });
+  salvarSessao(sessao);
+  return sessao;
+};
+
+export const sairUsuario = () => salvarSessao(null);
+
 export const listarDoacoes = ({ categoria = "", regiao = "" } = {}) => {
   const params = new URLSearchParams();
   if (categoria) params.set("categoria", categoria);
@@ -47,4 +97,14 @@ export const criarDoacao = (dados) =>
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(dados),
+  });
+
+export const listarMensagens = (doacaoId) =>
+  requisitar(`/doacoes/${doacaoId}/mensagens`);
+
+export const enviarMensagem = (doacaoId, texto) =>
+  requisitar(`/doacoes/${doacaoId}/mensagens`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ texto }),
   });

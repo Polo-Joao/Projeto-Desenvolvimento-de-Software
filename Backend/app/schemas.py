@@ -1,5 +1,30 @@
+from datetime import datetime
 
 from pydantic import BaseModel, Field
+
+
+class UsuarioCreate(BaseModel):
+    nome: str = Field(min_length=2, max_length=100)
+    email: str = Field(min_length=5, max_length=150, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    senha: str = Field(min_length=6, max_length=100)
+
+
+class LoginRequest(BaseModel):
+    email: str = Field(min_length=5, max_length=150)
+    senha: str = Field(min_length=6, max_length=100)
+
+
+class UsuarioResponse(BaseModel):
+    id: int
+    nome: str
+    email: str
+
+    model_config = {"from_attributes": True}
+
+
+class AuthResponse(BaseModel):
+    token: str
+    usuario: UsuarioResponse
 
 
 class DoacaoCreate(BaseModel):
@@ -7,11 +32,35 @@ class DoacaoCreate(BaseModel):
     descricao: str = Field(min_length=5, max_length=500)
     categoria: str = Field(min_length=3, max_length=50)
     regiao: str | None = Field(default=None, max_length=100)
+    # shortcut: imagem como data URL (base64) no próprio JSON, limite ~1,5 MB; trocar por upload de arquivo se crescer
+    imagem: str = Field(
+        max_length=2_000_000,
+        pattern=r"^data:image/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$",
+    )
 
 
 class DoacaoResponse(DoacaoCreate):
     id: int
+    imagem: str | None = None  # doações antigas podem não ter imagem
+    usuario_id: int | None = None
+    autor_nome: str | None = None
 
     model_config = {
         "from_attributes": True
     }
+
+
+class MensagemCreate(BaseModel):
+    texto: str = Field(min_length=1, max_length=500)
+
+
+class MensagemResponse(BaseModel):
+    id: int
+    doacao_id: int
+    autor_id: int
+    autor_nome: str | None = None
+    texto: str
+    criada_em: datetime
+
+    model_config = {"from_attributes": True}
+

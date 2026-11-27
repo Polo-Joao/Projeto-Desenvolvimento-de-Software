@@ -1,6 +1,7 @@
 import { useState } from "react";
 
-const VAZIO = { titulo: "", descricao: "", categoria: "", regiao: "" };
+const VAZIO = { titulo: "", descricao: "", categoria: "", regiao: "", imagem: "" };
+const LIMITE_IMAGEM = 1024 * 1024; // 1 MB, abaixo do limite do backend após o base64
 
 // Limites iguais aos de Backend/app/schemas.py
 function FormularioDoacao({ aoEnviar }) {
@@ -13,8 +14,29 @@ function FormularioDoacao({ aoEnviar }) {
     setCampos((atual) => ({ ...atual, [name]: value }));
   }
 
+  function escolherImagem(evento) {
+    const arquivo = evento.target.files[0];
+    setCampos((atual) => ({ ...atual, imagem: "" }));
+    if (!arquivo) return;
+    if (arquivo.size > LIMITE_IMAGEM) {
+      evento.target.value = "";
+      setErro("A imagem deve ter no máximo 1 MB.");
+      return;
+    }
+
+    setErro("");
+    const leitor = new FileReader();
+    leitor.onload = () => setCampos((atual) => ({ ...atual, imagem: leitor.result }));
+    leitor.readAsDataURL(arquivo);
+  }
+
   async function enviar(evento) {
     evento.preventDefault();
+    const formulario = evento.currentTarget;
+    if (!campos.imagem) {
+      setErro("Escolha uma imagem para a doação.");
+      return;
+    }
     setEnviando(true);
     setErro("");
     try {
@@ -23,8 +45,10 @@ function FormularioDoacao({ aoEnviar }) {
         descricao: campos.descricao.trim(),
         categoria: campos.categoria.trim(),
         regiao: campos.regiao.trim() || null,
+        imagem: campos.imagem,
       });
       setCampos(VAZIO);
+      formulario.reset(); // limpa o campo de arquivo
     } catch (e) {
       setErro(e.message);
     } finally {
@@ -55,6 +79,13 @@ function FormularioDoacao({ aoEnviar }) {
         Região (opcional)
         <input name="regiao" value={campos.regiao} onChange={atualizar} maxLength={100} />
       </label>
+
+      <label>
+        Imagem
+        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={escolherImagem} required />
+      </label>
+
+      {campos.imagem && <img src={campos.imagem} alt="Pré-visualização" width="120" />}
 
       {erro && <p role="alert">{erro}</p>}
 

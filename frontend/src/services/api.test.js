@@ -1,11 +1,21 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-import { criarDoacao, excluirDoacao, listarDoacoes } from "./api.js";
+import {
+  criarDoacao,
+  enviarMensagem,
+  excluirDoacao,
+  listarDoacoes,
+  listarMensagens,
+  loginUsuario,
+  obterSessao,
+  sairUsuario,
+} from "./api.js";
 
 const fetchOriginal = globalThis.fetch;
 
 afterEach(() => {
   globalThis.fetch = fetchOriginal;
+  sairUsuario();
 });
 
 describe("services/api", () => {
@@ -27,17 +37,39 @@ describe("services/api", () => {
     assert.match(urlChamada, /\/doacoes\?categoria=Livros$/);
   });
 
-  it("criarDoacao envia POST JSON e retorna item criado", async () => {
-    let chamado;
+  it("loginUsuario salva sessao e envia token Bearer nas proximas chamadas", async () => {
+    const chamadas = [];
     globalThis.fetch = async (url, opcoes) => {
-      chamado = { url, opcoes };
-      return { ok: true, json: async () => ({ id: 1, ...JSON.parse(opcoes.body) }) };
+      chamadas.push({ url, opcoes });
+      if (url.endsWith("/auth/login")) {
+        return {
+          ok: true,
+          json: async () => ({ token: "1.abc", usuario: { id: 1, nome: "Ana", email: "ana@teste.com" } }),
+        };
+      }
+      return { ok: true, json: async () => ({ id: 10 }) };
     };
 
-    const res = await criarDoacao({ titulo: "Livro", descricao: "Bom estado", categoria: "Livros", regiao: null });
-    assert.equal(res.id, 1);
-    assert.equal(chamado.opcoes.method, "POST");
-    assert.match(chamado.url, /\/doacoes$/);
+    await loginUsuario({ email: "ana@teste.com", senha: "123456" });
+    assert.equal(obterSessao().usuario.nome, "Ana");
+
+    await criarDoacao({ titulo: "Livro", descricao: "Bom estado", categoria: "Livros" });
+    assert.equal(chamadas[1].opcoes.headers.Authorization, "Bearer 1.abc");
+  });
+
+  it("listarMensagens e enviarMensagem usam rota da doacao", async () => {
+    const chamadas = [];
+    globalThis.fetch = async (url, opcoes) => {
+      chamadas.push({ url, opcoes });
+      return { ok: true, json: async () => [{ id: 1, texto: "Oi" }] };
+    };
+
+    await listarMensagens(5);
+    await enviarMensagem(5, "Ainda tem?");
+
+    assert.match(chamadas[0].url, /\/doacoes\/5\/mensagens$/);
+    assert.match(chamadas[1].url, /\/doacoes\/5\/mensagens$/);
+    assert.equal(chamadas[1].opcoes.method, "POST");
   });
 
   it("excluirDoacao envia DELETE e aceita resposta 204", async () => {
