@@ -1,7 +1,8 @@
 from sqlalchemy import text
 
-from app.database import Base, engine
-from app import models
+from app import models  # noqa: F401
+from app.database import Base, SessionLocal, engine
+from app.seed import garantir_dados_iniciais
 
 Base.metadata.create_all(bind=engine)
 
@@ -12,4 +13,7 @@ with engine.begin() as conexao:
         text("ALTER TABLE doacoes ADD COLUMN IF NOT EXISTS usuario_id INTEGER REFERENCES usuarios(id)")
     )
 
-print("Tabelas criadas com sucesso!")
+with SessionLocal() as db:
+    garantir_dados_iniciais(db)
+
+print("Tabelas criadas e dados iniciais verificados com sucesso!")

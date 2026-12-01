@@ -7,6 +7,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.database import Base, get_db
 from app.main import app
+from app.seed import garantir_dados_iniciais
 
 IMG = "data:image/png;base64,iVBORw0KGgo="
 
@@ -20,10 +21,10 @@ class TestDoacoesAPI(unittest.TestCase):
             poolclass=StaticPool,
         )
         Base.metadata.create_all(bind=self.engine)
-        TestingSession = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
+        self.TestingSession = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
 
         def override_get_db():
-            db = TestingSession()
+            db = self.TestingSession()
             try:
                 yield db
             finally:
@@ -202,6 +203,15 @@ class TestDoacoesAPI(unittest.TestCase):
 
         lista = self.client.get(url, headers=headers_beto).json()
         self.assertEqual([m["texto"] for m in lista], ["Ainda esta disponivel?", "Sim, pode buscar hoje!"])
+
+    def test_seed_cria_itens_iniciais_uma_unica_vez(self):
+        with self.TestingSession() as db:
+            garantir_dados_iniciais(db)
+            garantir_dados_iniciais(db)
+
+        itens = self.client.get("/doacoes").json()
+        self.assertEqual(len(itens), 3)
+        self.assertTrue(all(item["imagem"].startswith("data:image/png;base64,") for item in itens))
 
     def test_cors_preflight_frontend(self):
         res = self.client.options(

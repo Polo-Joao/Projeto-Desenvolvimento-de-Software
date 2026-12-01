@@ -1,37 +1,56 @@
-import { useState } from "react";
-import FiltroDoacoes from "./components/FiltroDoacoes";
-import FormularioDoacao from "./components/FormularioDoacao";
-import ListaDoacoes from "./components/ListaDoacoes";
-import PainelAuth from "./components/PainelAuth";
-import { useDoacoes } from "./hooks/useDoacoes";
+import { useEffect, useState } from "react";
+import PaginaCadastro from "./pages/PaginaCadastro";
+import PaginaLogin from "./pages/PaginaLogin";
+import PaginaPesquisa from "./pages/PaginaPesquisa";
 import { obterSessao, sairUsuario } from "./services/api";
+
+const ROTAS = {
+  "#/login": "login",
+  "#/cadastro": "cadastro",
+};
+
+function lerPaginaDaUrl() {
+  return ROTAS[window.location.hash] ?? "pesquisa";
+}
 
 function App() {
   const [usuario, setUsuario] = useState(() => obterSessao()?.usuario ?? null);
-  const { doacoes, carregando, erro, filtros, setFiltros, adicionar, remover } = useDoacoes();
+  const [pagina, setPagina] = useState(lerPaginaDaUrl);
+
+  useEffect(() => {
+    const aoMudarHash = () => setPagina(lerPaginaDaUrl());
+    window.addEventListener("hashchange", aoMudarHash);
+    return () => window.removeEventListener("hashchange", aoMudarHash);
+  }, []);
+
+  function navegar(destino) {
+    const hash = destino === "pesquisa" ? "#/" : `#/${destino}`;
+    if (window.location.hash !== hash) {
+      window.location.hash = hash;
+    }
+    setPagina(destino);
+  }
+
+  function autenticar(novoUsuario) {
+    setUsuario(novoUsuario);
+    navegar("pesquisa");
+  }
 
   function sair() {
     sairUsuario();
     setUsuario(null);
+    navegar("pesquisa");
   }
 
-  return (
-    <main>
-      <h1>Doações entre Vizinhos</h1>
-      <p>Encontre itens disponíveis na sua comunidade.</p>
+  if (!usuario && pagina === "login") {
+    return <PaginaLogin aoAutenticar={autenticar} aoNavegar={navegar} />;
+  }
 
-      <PainelAuth usuario={usuario} aoAutenticar={setUsuario} aoSair={sair} />
+  if (!usuario && pagina === "cadastro") {
+    return <PaginaCadastro aoAutenticar={autenticar} aoNavegar={navegar} />;
+  }
 
-      {usuario && <FormularioDoacao aoEnviar={adicionar} />}
-      <FiltroDoacoes filtros={filtros} aoMudar={setFiltros} />
-
-      {carregando && <p>Carregando doações...</p>}
-      {erro && <p role="alert">{erro}</p>}
-      {!carregando && !erro && (
-        <ListaDoacoes doacoes={doacoes} usuario={usuario} aoExcluir={remover} />
-      )}
-    </main>
-  );
+  return <PaginaPesquisa usuario={usuario} aoSair={sair} aoNavegar={navegar} />;
 }
 
 export default App;

@@ -1,10 +1,12 @@
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
 from app import models
 from app.auth import criar_token, gerar_hash_senha, obter_usuario_atual, verificar_senha
-from app.database import get_db
+from app.database import SessionLocal, get_db
 from app.schemas import (
     AuthResponse,
     DoacaoCreate,
@@ -14,8 +16,19 @@ from app.schemas import (
     MensagemResponse,
     UsuarioCreate,
 )
+from app.seed import garantir_dados_iniciais
 
-app = FastAPI(title="Doações entre Vizinhos")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Evita popular o banco real quando os testes substituem get_db
+    if not _app.dependency_overrides:
+        with SessionLocal() as db:
+            garantir_dados_iniciais(db)
+    yield
+
+
+app = FastAPI(title="Doações entre Vizinhos", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
