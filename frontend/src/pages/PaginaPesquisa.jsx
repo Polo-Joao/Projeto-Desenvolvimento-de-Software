@@ -45,7 +45,9 @@ function PaginaPesquisa({ usuario, aoSair, aoNavegar }) {
         </nav>
       </header>
 
-      {usuario && mostrandoFormulario && <FormularioDoacao aoEnviar={publicar} />}
+      {usuario && mostrandoFormulario && (
+        <FormularioDoacao aoEnviar={publicar} regiaoPadrao={usuario.regiao ?? ""} />
+      )}
 
       <FiltroDoacoes filtros={filtros} aoMudar={setFiltros} />
 

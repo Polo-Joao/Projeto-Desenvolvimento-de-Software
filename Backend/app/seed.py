@@ -38,21 +38,21 @@ DOACOES_INICIAIS = [
         "titulo": "Bicicleta Infantil",
         "descricao": "Aro 16 em ótimo estado, com rodinhas extras para iniciantes.",
         "categoria": "Esportes",
-        "regiao": "Centro",
+        "regiao": "Santo André",
         "imagem": _png_bloco((219, 234, 254), (59, 130, 246)),
     },
     {
         "titulo": "Cadeira de Escritório",
         "descricao": "Cadeira giratória com regulagem de altura, tecido bem conservado.",
         "categoria": "Móveis",
-        "regiao": "Jardim Paulista",
+        "regiao": "São Bernardo do Campo",
         "imagem": _png_bloco((220, 252, 231), (34, 197, 94)),
     },
     {
         "titulo": "Coleção de Livros",
         "descricao": "Cinco romances clássicos em bom estado para retirada no bairro.",
         "categoria": "Livros",
-        "regiao": "Vila Nova",
+        "regiao": "São Caetano do Sul",
         "imagem": _png_bloco((254, 243, 199), (245, 158, 11)),
     },
 ]
@@ -70,6 +70,7 @@ def garantir_dados_iniciais(db: Session) -> None:
             nome="Comunidade",
             email=email,
             senha_hash=gerar_hash_senha("vizinhos123"),
+            regiao="Santo André",
         )
         db.add(doador)
         db.flush()

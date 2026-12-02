@@ -13,6 +13,8 @@ class Usuario(Base):
     nome = Column(String(100), nullable=False)
     email = Column(String(150), unique=True, index=True, nullable=False)
     senha_hash = Column(String(200), nullable=False)
+    # nullable só por causa de contas antigas; o cadastro exige cidade do ABC
+    regiao = Column(String(100), nullable=True)
 
 
 class Doacao(Base):

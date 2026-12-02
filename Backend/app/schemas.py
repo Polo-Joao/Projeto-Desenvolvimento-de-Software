@@ -1,12 +1,24 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
+
+CidadeABC = Literal[
+    "Santo André",
+    "São Bernardo do Campo",
+    "São Caetano do Sul",
+    "Diadema",
+    "Mauá",
+    "Ribeirão Pires",
+    "Rio Grande da Serra",
+]
 
 
 class UsuarioCreate(BaseModel):
     nome: str = Field(min_length=2, max_length=100)
     email: str = Field(min_length=5, max_length=150, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     senha: str = Field(min_length=6, max_length=100)
+    regiao: CidadeABC
 
 
 class LoginRequest(BaseModel):
@@ -18,6 +30,7 @@ class UsuarioResponse(BaseModel):
     id: int
     nome: str
     email: str
+    regiao: str | None = None  # contas antigas podem não ter região
 
     model_config = {"from_attributes": True}
 
@@ -31,7 +44,7 @@ class DoacaoCreate(BaseModel):
     titulo: str = Field(min_length=3, max_length=100)
     descricao: str = Field(min_length=5, max_length=500)
     categoria: str = Field(min_length=3, max_length=50)
-    regiao: str | None = Field(default=None, max_length=100)
+    regiao: CidadeABC | None = None
     # shortcut: imagem como data URL (base64) no próprio JSON, limite ~1,5 MB; trocar por upload de arquivo se crescer
     imagem: str = Field(
         max_length=2_000_000,
@@ -41,6 +54,7 @@ class DoacaoCreate(BaseModel):
 
 class DoacaoResponse(DoacaoCreate):
     id: int
+    regiao: str | None = None  # doações antigas podem ter texto livre
     imagem: str | None = None  # doações antigas podem não ter imagem
     usuario_id: int | None = None
     autor_nome: str | None = None

@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { CIDADES_ABC } from "../constants/regioes";
 import { cadastrarUsuario } from "../services/api";
 
 function PaginaCadastro({ aoAutenticar, aoNavegar }) {
-  const [campos, setCampos] = useState({ nome: "", email: "", senha: "" });
+  const [campos, setCampos] = useState({ nome: "", email: "", senha: "", regiao: "" });
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
 
@@ -52,6 +53,18 @@ function PaginaCadastro({ aoAutenticar, aoNavegar }) {
             maxLength={100}
             required
           />
+        </label>
+
+        <label>
+          Cidade (ABC Paulista)
+          <select name="regiao" value={campos.regiao} onChange={atualizar} required>
+            <option value="">Selecione onde você mora</option>
+            {CIDADES_ABC.map((cidade) => (
+              <option key={cidade} value={cidade}>
+                {cidade}
+              </option>
+            ))}
+          </select>
         </label>
 
         {erro && <p role="alert">{erro}</p>}

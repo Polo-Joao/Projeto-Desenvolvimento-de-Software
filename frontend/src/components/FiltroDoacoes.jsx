@@ -1,3 +1,5 @@
+import { CIDADES_ABC } from "../constants/regioes";
+
 function FiltroDoacoes({ filtros, aoMudar }) {
   function atualizar(evento) {
     const { name, value } = evento.target;
@@ -15,7 +17,14 @@ function FiltroDoacoes({ filtros, aoMudar }) {
 
       <label>
         Região
-        <input name="regiao" value={filtros.regiao} onChange={atualizar} />
+        <select name="regiao" value={filtros.regiao} onChange={atualizar}>
+          <option value="">Todas as cidades</option>
+          {CIDADES_ABC.map((cidade) => (
+            <option key={cidade} value={cidade}>
+              {cidade}
+            </option>
+          ))}
+        </select>
       </label>
     </form>
   );

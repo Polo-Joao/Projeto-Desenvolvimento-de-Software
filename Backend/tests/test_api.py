@@ -38,8 +38,11 @@ class TestDoacoesAPI(unittest.TestCase):
         Base.metadata.drop_all(bind=self.engine)
         self.engine.dispose()
 
-    def autenticar(self, nome="Ana", email="ana@vizinhos.com", senha="123456"):
-        res = self.client.post("/auth/cadastro", json={"nome": nome, "email": email, "senha": senha})
+    def autenticar(self, nome="Ana", email="ana@vizinhos.com", senha="123456", regiao="Santo André"):
+        res = self.client.post(
+            "/auth/cadastro",
+            json={"nome": nome, "email": email, "senha": senha, "regiao": regiao},
+        )
         self.assertEqual(res.status_code, 201)
         dados = res.json()
         return {"Authorization": f"Bearer {dados['token']}"}, dados["usuario"]
@@ -52,14 +55,22 @@ class TestDoacoesAPI(unittest.TestCase):
     def test_cadastro_e_login(self):
         res_cad = self.client.post(
             "/auth/cadastro",
-            json={"nome": "Carlos", "email": "carlos@teste.com", "senha": "123456"},
+            json={"nome": "Carlos", "email": "carlos@teste.com", "senha": "123456", "regiao": "Mauá"},
         )
         self.assertEqual(res_cad.status_code, 201)
+        self.assertEqual(res_cad.json()["usuario"]["regiao"], "Mauá")
+
+        # Região fora do ABC paulista deve ser rejeitada (422)
+        fora_abc = self.client.post(
+            "/auth/cadastro",
+            json={"nome": "Paulo", "email": "paulo@teste.com", "senha": "123456", "regiao": "Campinas"},
+        )
+        self.assertEqual(fora_abc.status_code, 422)
 
         # E-mail duplicado deve retornar 409
         duplicado = self.client.post(
             "/auth/cadastro",
-            json={"nome": "Outro", "email": "carlos@teste.com", "senha": "123456"},
+            json={"nome": "Outro", "email": "carlos@teste.com", "senha": "123456", "regiao": "Mauá"},
         )
         self.assertEqual(duplicado.status_code, 409)
 
@@ -86,7 +97,7 @@ class TestDoacoesAPI(unittest.TestCase):
             "titulo": "Bicicleta infantil",
             "descricao": "Aro 16 em bom estado",
             "categoria": "Esportes",
-            "regiao": "Centro",
+            "regiao": "Santo André",
             "imagem": IMG,
         }
         res_post = self.client.post("/doacoes", json=payload, headers=headers)
@@ -162,19 +173,27 @@ class TestDoacoesAPI(unittest.TestCase):
         base = {"descricao": "Em bom estado", "imagem": IMG}
         self.client.post(
             "/doacoes",
-            json={**base, "titulo": "Bike", "categoria": "Esportes", "regiao": "Centro"},
+            json={**base, "titulo": "Bike", "categoria": "Esportes", "regiao": "Santo André"},
             headers=headers,
         )
         self.client.post(
             "/doacoes",
-            json={**base, "titulo": "Mesa", "categoria": "Moveis", "regiao": "Norte"},
+            json={**base, "titulo": "Mesa", "categoria": "Moveis", "regiao": "Diadema"},
             headers=headers,
         )
+
+        # Região fora do ABC na doação deve ser rejeitada (422)
+        invalida = self.client.post(
+            "/doacoes",
+            json={**base, "titulo": "Cadeira", "categoria": "Moveis", "regiao": "Osasco"},
+            headers=headers,
+        )
+        self.assertEqual(invalida.status_code, 422)
 
         por_categoria = self.client.get("/doacoes", params={"categoria": "esport"}).json()
         self.assertEqual([d["titulo"] for d in por_categoria], ["Bike"])
 
-        por_regiao = self.client.get("/doacoes", params={"regiao": "norte"}).json()
+        por_regiao = self.client.get("/doacoes", params={"regiao": "diadema"}).json()
         self.assertEqual([d["titulo"] for d in por_regiao], ["Mesa"])
 
         sem_filtro = self.client.get("/doacoes").json()

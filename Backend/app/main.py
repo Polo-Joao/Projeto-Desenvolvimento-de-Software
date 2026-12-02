@@ -57,6 +57,7 @@ def cadastrar_usuario(dados: UsuarioCreate, db: Session = Depends(get_db)):
         nome=dados.nome.strip(),
         email=email,
         senha_hash=gerar_hash_senha(dados.senha),
+        regiao=dados.regiao,
     )
     db.add(usuario)
     db.commit()

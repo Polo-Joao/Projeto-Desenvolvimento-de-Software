@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { CIDADES_ABC } from "../constants/regioes";
 
 const VAZIO = { titulo: "", descricao: "", categoria: "", regiao: "", imagem: "" };
 const LIMITE_IMAGEM = 1024 * 1024; // 1 MB, abaixo do limite do backend após o base64
 
 // Limites iguais aos de Backend/app/schemas.py
-function FormularioDoacao({ aoEnviar }) {
-  const [campos, setCampos] = useState(VAZIO);
+function FormularioDoacao({ aoEnviar, regiaoPadrao = "" }) {
+  const [campos, setCampos] = useState({ ...VAZIO, regiao: regiaoPadrao });
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
 
@@ -47,7 +48,7 @@ function FormularioDoacao({ aoEnviar }) {
         regiao: campos.regiao.trim() || null,
         imagem: campos.imagem,
       });
-      setCampos(VAZIO);
+      setCampos({ ...VAZIO, regiao: regiaoPadrao });
       formulario.reset(); // limpa o campo de arquivo
     } catch (e) {
       setErro(e.message);
@@ -77,7 +78,14 @@ function FormularioDoacao({ aoEnviar }) {
 
       <label>
         Região (opcional)
-        <input name="regiao" value={campos.regiao} onChange={atualizar} maxLength={100} />
+        <select name="regiao" value={campos.regiao} onChange={atualizar}>
+          <option value="">Não informar</option>
+          {CIDADES_ABC.map((cidade) => (
+            <option key={cidade} value={cidade}>
+              {cidade}
+            </option>
+          ))}
+        </select>
       </label>
 
       <label>
