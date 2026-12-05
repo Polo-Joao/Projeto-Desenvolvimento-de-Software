@@ -108,3 +108,10 @@ export const enviarMensagem = (doacaoId, texto) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ texto }),
   });
+
+export function urlWebSocket(caminho) {
+  const token = obterSessao()?.token;
+  const base = API_URL.replace(/^http/, "ws");
+  const separador = caminho.includes("?") ? "&" : "?";
+  return token ? `${base}${caminho}${separador}token=${encodeURIComponent(token)}` : `${base}${caminho}`;
+}

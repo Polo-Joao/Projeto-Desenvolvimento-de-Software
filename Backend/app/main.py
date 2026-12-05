@@ -1,11 +1,18 @@
+from collections import defaultdict
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
 from app import models
-from app.auth import criar_token, gerar_hash_senha, obter_usuario_atual, verificar_senha
+from app.auth import (
+    criar_token,
+    gerar_hash_senha,
+    obter_usuario_atual,
+    validar_token,
+    verificar_senha,
+)
 from app.database import SessionLocal, get_db
 from app.schemas import (
     AuthResponse,
@@ -29,6 +36,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Doações entre Vizinhos", lifespan=lifespan)
+salas_conversa: dict[int, set[WebSocket]] = defaultdict(set)
 
 app.add_middleware(
     CORSMiddleware,
@@ -143,7 +151,7 @@ def listar_mensagens(
 
 # Envia mensagem em uma doação (apenas usuários logados)
 @app.post("/doacoes/{doacao_id}/mensagens", response_model=MensagemResponse, status_code=201)
-def enviar_mensagem(
+async def enviar_mensagem(
     doacao_id: int,
     dados: MensagemCreate,
     usuario: models.Usuario = Depends(obter_usuario_atual),
@@ -160,5 +168,36 @@ def enviar_mensagem(
     db.add(mensagem)
     db.commit()
     db.refresh(mensagem)
+
+    payload = MensagemResponse.model_validate(mensagem).model_dump(mode="json")
+    for ws in list(salas_conversa.get(doacao_id, ())):
+        try:
+            await ws.send_json(payload)
+        except Exception:
+            salas_conversa[doacao_id].discard(ws)
+
     return mensagem
+
+
+# Canal em tempo real para receber novas mensagens da doação
+@app.websocket("/ws/doacoes/{doacao_id}/mensagens")
+async def conversa_tempo_real(
+    websocket: WebSocket,
+    doacao_id: int,
+    token: str = "",
+    db: Session = Depends(get_db),
+):
+    if validar_token(token, db) is None or db.get(models.Doacao, doacao_id) is None:
+        await websocket.close(code=1008)
+        return
+
+    await websocket.accept()
+    salas_conversa[doacao_id].add(websocket)
+    try:
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        pass
+    finally:
+        salas_conversa[doacao_id].discard(websocket)
 

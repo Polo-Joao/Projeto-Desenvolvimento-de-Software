@@ -223,6 +223,31 @@ class TestDoacoesAPI(unittest.TestCase):
         lista = self.client.get(url, headers=headers_beto).json()
         self.assertEqual([m["texto"] for m in lista], ["Ainda esta disponivel?", "Sim, pode buscar hoje!"])
 
+    def test_conversa_em_tempo_real_via_websocket(self):
+        headers_ana, _ = self.autenticar("Ana", "ana@vizinhos.com")
+        headers_beto, _ = self.autenticar("Beto", "beto@vizinhos.com")
+        token_beto = headers_beto["Authorization"].split(" ", 1)[1]
+
+        payload = {"titulo": "Livro", "descricao": "Livro de Python", "categoria": "Livros", "imagem": IMG}
+        doacao = self.client.post("/doacoes", json=payload, headers=headers_ana).json()
+
+        # Sem token válido o WebSocket fecha imediatamente
+        with self.assertRaises(Exception):
+            with self.client.websocket_connect(f"/ws/doacoes/{doacao['id']}/mensagens?token=invalido"):
+                pass
+
+        # Beto conectado no WebSocket recebe em tempo real o que Ana envia
+        with self.client.websocket_connect(f"/ws/doacoes/{doacao['id']}/mensagens?token={token_beto}") as ws:
+            res = self.client.post(
+                f"/doacoes/{doacao['id']}/mensagens",
+                json={"texto": "Pode retirar amanha!"},
+                headers=headers_ana,
+            )
+            self.assertEqual(res.status_code, 201)
+            recebida = ws.receive_json()
+            self.assertEqual(recebida["texto"], "Pode retirar amanha!")
+            self.assertEqual(recebida["autor_nome"], "Ana")
+
     def test_seed_cria_itens_iniciais_uma_unica_vez(self):
         with self.TestingSession() as db:
             garantir_dados_iniciais(db)

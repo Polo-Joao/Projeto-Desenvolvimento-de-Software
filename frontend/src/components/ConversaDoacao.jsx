@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { enviarMensagem, listarMensagens } from "../services/api";
+import { enviarMensagem, listarMensagens, urlWebSocket } from "../services/api";
+
+function adicionarSemDuplicar(lista, nova) {
+  return lista.some((m) => m.id === nova.id) ? lista : [...lista, nova];
+}
 
 function ConversaDoacao({ doacaoId }) {
   const [aberto, setAberto] = useState(false);
@@ -27,8 +31,21 @@ function ConversaDoacao({ doacaoId }) {
     }
 
     carregar();
+
+    const ws = new WebSocket(urlWebSocket(`/ws/doacoes/${doacaoId}/mensagens`));
+    ws.onmessage = (evento) => {
+      if (!ativo) return;
+      try {
+        const nova = JSON.parse(evento.data);
+        setMensagens((atual) => adicionarSemDuplicar(atual, nova));
+      } catch {
+        // ignora mensagens fora do formato esperado
+      }
+    };
+
     return () => {
       ativo = false;
+      ws.close();
     };
   }, [aberto, doacaoId]);
 
@@ -40,7 +57,7 @@ function ConversaDoacao({ doacaoId }) {
     setErro("");
     try {
       const nova = await enviarMensagem(doacaoId, limpo);
-      setMensagens((atual) => [...atual, nova]);
+      setMensagens((atual) => adicionarSemDuplicar(atual, nova));
       setTexto("");
     } catch (e) {
       setErro(e.message);
@@ -52,7 +69,7 @@ function ConversaDoacao({ doacaoId }) {
   return (
     <div>
       <button type="button" onClick={() => setAberto((atual) => !atual)}>
-        {aberto ? "Fechar conversa" : "Conversar"}
+        {aberto ? "Fechar dúvidas e perguntas" : "Dúvidas e perguntas"}
       </button>
 
       {aberto && (

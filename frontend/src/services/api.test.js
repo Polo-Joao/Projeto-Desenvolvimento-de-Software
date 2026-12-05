@@ -9,6 +9,7 @@ import {
   loginUsuario,
   obterSessao,
   sairUsuario,
+  urlWebSocket,
 } from "./api.js";
 
 const fetchOriginal = globalThis.fetch;
@@ -70,6 +71,17 @@ describe("services/api", () => {
     assert.match(chamadas[0].url, /\/doacoes\/5\/mensagens$/);
     assert.match(chamadas[1].url, /\/doacoes\/5\/mensagens$/);
     assert.equal(chamadas[1].opcoes.method, "POST");
+  });
+
+  it("urlWebSocket converte para ws e inclui o token da sessao", async () => {
+    globalThis.fetch = async () => ({
+      ok: true,
+      json: async () => ({ token: "2.xyz", usuario: { id: 2, nome: "Beto", email: "b@t.com" } }),
+    });
+    await loginUsuario({ email: "b@t.com", senha: "123456" });
+
+    const wsUrl = urlWebSocket("/ws/doacoes/5/mensagens");
+    assert.match(wsUrl, /^ws:\/\/.*\/ws\/doacoes\/5\/mensagens\?token=2\.xyz$/);
   });
 
   it("excluirDoacao envia DELETE e aceita resposta 204", async () => {

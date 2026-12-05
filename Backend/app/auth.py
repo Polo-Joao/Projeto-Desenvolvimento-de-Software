@@ -35,6 +35,18 @@ def criar_token(usuario_id: int) -> str:
     return f"{usuario_id}.{assinatura}"
 
 
+def validar_token(token: str, db: Session) -> models.Usuario | None:
+    partes = token.split(".", 1)
+    if len(partes) != 2 or not partes[0].isdigit():
+        return None
+
+    usuario_id = int(partes[0])
+    if not hmac.compare_digest(criar_token(usuario_id), token):
+        return None
+
+    return db.get(models.Usuario, usuario_id)
+
+
 def obter_usuario_atual(
     credenciais: HTTPAuthorizationCredentials | None = Depends(esquema_bearer),
     db: Session = Depends(get_db),
@@ -42,16 +54,7 @@ def obter_usuario_atual(
     if credenciais is None:
         raise HTTPException(status_code=401, detail="Faça login para continuar.")
 
-    token = credenciais.credentials
-    partes = token.split(".", 1)
-    if len(partes) != 2 or not partes[0].isdigit():
-        raise HTTPException(status_code=401, detail="Sessão inválida. Faça login novamente.")
-
-    usuario_id = int(partes[0])
-    if not hmac.compare_digest(criar_token(usuario_id), token):
-        raise HTTPException(status_code=401, detail="Sessão inválida. Faça login novamente.")
-
-    usuario = db.get(models.Usuario, usuario_id)
+    usuario = validar_token(credenciais.credentials, db)
     if usuario is None:
         raise HTTPException(status_code=401, detail="Sessão inválida. Faça login novamente.")
     return usuario
