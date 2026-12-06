@@ -16,7 +16,7 @@ function PaginaPesquisa({ usuario, aoSair, aoNavegar }) {
   return (
     <main>
       <header>
-        <h1>Doações entre Vizinhos</h1>
+        <h1>ABCDoações</h1>
         <p>Encontre itens disponíveis na sua comunidade.</p>
 
         <nav>

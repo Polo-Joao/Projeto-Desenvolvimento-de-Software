@@ -1,0 +1,70 @@
+/*
+ * Tokens de design — ABCDoações (ABC Paulista)
+ *
+ * Breakpoints (mobile-first, usar em @media (min-width: ...)):
+ * - Base: 360px+ (1 coluna, navegação fluida)
+ * - Médio: 40rem / 640px (filtros lado a lado, grade de 2 colunas)
+ * - Amplo: 60rem / 960px (cabeçalho horizontal, grade de até 3 colunas)
+ */
+
+:root {
+  /* 1. Paleta principal (6 cores hex com contraste mínimo WCAG AA/AAA) */
+  --cor-fundo: #ADEBB3;             /* Verde-menta acolhedor: fundo da página */
+  --cor-superficie: #FFFFFF;        /* Branco puro: cartões, formulários e leitura */
+  --cor-texto: #182420;             /* Carvão-folha: 11.6:1 no fundo, 15.8:1 na superfície */
+  --cor-texto-secundario: #2F453B;  /* Verde-ardósia: 7.5:1 no fundo, 10.3:1 na superfície */
+  --cor-acento: #1B6B50;            /* Verde-praça: 6.46:1 com texto branco */
+  --cor-perigo: #B42318;            /* Vermelho-tijolo: 6.96:1 com texto branco */
+
+  /* Derivados funcionais (sem introduzir novas matizes) */
+  --cor-borda: color-mix(in srgb, var(--cor-texto) 16%, var(--cor-superficie));
+  --cor-borda-forte: color-mix(in srgb, var(--cor-texto) 32%, var(--cor-superficie));
+  --cor-acento-hover: color-mix(in srgb, var(--cor-acento) 84%, var(--cor-texto));
+  --cor-acento-suave: color-mix(in srgb, var(--cor-acento) 10%, var(--cor-superficie));
+  --cor-perigo-suave: color-mix(in srgb, var(--cor-perigo) 9%, var(--cor-superficie));
+
+  /* 2. Tipografia (duas famílias distintas hospedadas via @fontsource) */
+  --fonte-titulo: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --fonte-corpo: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+
+  /* Escala tipográfica fixa: 12, 14, 16, 20, 28, 40 px */
+  --texto-xs: 0.75rem;    /* 12px — metadados secundários */
+  --texto-sm: 0.875rem;   /* 14px — rótulos de apoio e etiquetas */
+  --texto-base: 1rem;     /* 16px — leitura padrão e campos */
+  --texto-lg: 1.25rem;    /* 20px — títulos de card e subtítulos */
+  --texto-xl: 1.75rem;    /* 28px — títulos de seção */
+  --texto-2xl: 2.5rem;    /* 40px — título principal da página */
+
+  --entrelinha-curta: 1.2;
+  --entrelinha-base: 1.55;
+  --largura-leitura: 65ch; /* abaixo de 80 caracteres por linha */
+
+  /* 3. Escala fixa de espaçamento: 4, 8, 12, 16, 24, 40, 64 px */
+  --espaco-1: 0.25rem;  /* 4px */
+  --espaco-2: 0.5rem;   /* 8px */
+  --espaco-3: 0.75rem;  /* 12px */
+  --espaco-4: 1rem;     /* 16px */
+  --espaco-5: 1.5rem;   /* 24px */
+  --espaco-6: 2.5rem;   /* 40px */
+  --espaco-7: 4rem;     /* 64px */
+
+  /* 4. Raios e sombras por hierarquia (nunca iguais em tudo) */
+  --raio-campo: 6px;
+  --raio-card: 12px;
+  --raio-painel: 18px;
+  --raio-pilula: 999px;
+
+  --sombra-card: 0 1px 3px rgba(24, 36, 32, 0.08);
+  --sombra-elevada: 0 10px 28px rgba(24, 36, 32, 0.12);
+
+  /* 5. Layout e acessibilidade */
+  --largura-pagina: 67.5rem; /* 1080px */
+  --alvo-toque: 2.75rem;     /* 44px mínimo para toque */
+  --transicao-curta: 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transicao-curta: 0ms;
+  }
+}

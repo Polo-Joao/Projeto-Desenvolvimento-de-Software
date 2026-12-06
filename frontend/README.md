@@ -1,4 +1,4 @@
-# Frontend — Doações entre Vizinhos
+# Frontend — ABCDoações
 
 Interface em **React (JSX) + Vite** que consome a API FastAPI do projeto. Para instruções completas de configuração (incluindo banco de dados e backend), consulte o [README principal](../README.md).
 

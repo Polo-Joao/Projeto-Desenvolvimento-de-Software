@@ -1,5 +1,5 @@
 const API_URL = import.meta.env?.VITE_API_URL ?? "http://127.0.0.1:8000";
-const CHAVE_SESSAO = "vizinhos_sessao";
+const CHAVE_SESSAO = "abcdoacoes_sessao";
 let sessaoMemoria = null;
 
 export function obterSessao() {
@@ -15,7 +15,8 @@ export function obterSessao() {
 export function salvarSessao(sessao) {
   sessaoMemoria = sessao;
   try {
-    if (sessao) globalThis.localStorage?.setItem(CHAVE_SESSAO, JSON.stringify(sessao));
+    if (sessao)
+      globalThis.localStorage?.setItem(CHAVE_SESSAO, JSON.stringify(sessao));
     else globalThis.localStorage?.removeItem(CHAVE_SESSAO);
   } catch {
     // ambiente sem localStorage
@@ -83,7 +84,11 @@ export const sairUsuario = () => salvarSessao(null);
 
 export const obterPerfil = (id) => requisitar(`/usuarios/${id}`);
 
-export const listarDoacoes = ({ categoria = "", regiao = "", usuario_id = "" } = {}) => {
+export const listarDoacoes = ({
+  categoria = "",
+  regiao = "",
+  usuario_id = "",
+} = {}) => {
   const params = new URLSearchParams();
   if (categoria) params.set("categoria", categoria);
   if (regiao) params.set("regiao", regiao);
@@ -118,5 +123,7 @@ export function urlWebSocket(caminho) {
   const token = obterSessao()?.token;
   const base = API_URL.replace(/^http/, "ws");
   const separador = caminho.includes("?") ? "&" : "?";
-  return token ? `${base}${caminho}${separador}token=${encodeURIComponent(token)}` : `${base}${caminho}`;
+  return token
+    ? `${base}${caminho}${separador}token=${encodeURIComponent(token)}`
+    : `${base}${caminho}`;
 }

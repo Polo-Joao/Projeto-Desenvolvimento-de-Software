@@ -63,7 +63,7 @@ def garantir_dados_iniciais(db: Session) -> None:
     if db.query(models.Doacao).first() is not None:
         return
 
-    email = "comunidade@vizinhos.com"
+    email = "comunidade@abcdoacoes.com"
     doador = db.query(models.Usuario).filter(models.Usuario.email == email).first()
     if doador is None:
         doador = models.Usuario(

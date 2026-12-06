@@ -36,7 +36,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Doações entre Vizinhos", lifespan=lifespan)
+app = FastAPI(title="ABCDoações", lifespan=lifespan)
 salas_conversa: dict[int, set[WebSocket]] = defaultdict(set)
 
 app.add_middleware(
@@ -51,7 +51,7 @@ app.add_middleware(
 @app.get("/")
 def home():
     return {
-        "mensagem": "API de doações entre vizinhos"
+        "mensagem": "API do ABCDoações"
     }
 
 

@@ -1,14 +1,16 @@
 .listaMensagens {
-  max-height: 220px;
+  max-height: 13.75rem;
   overflow-y: auto;
   list-style: none;
-  margin: 8px 0;
-  padding: 8px;
-  border: 1px solid var(--border);
+  margin: var(--espaco-2) 0;
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-campo);
+  background-color: var(--cor-superficie);
   text-align: left;
 }
 
 .itemMensagem {
-  margin-bottom: 6px;
+  margin-bottom: var(--espaco-2);
   overflow-wrap: anywhere;
 }

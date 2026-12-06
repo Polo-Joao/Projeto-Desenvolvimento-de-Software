@@ -1,4 +1,4 @@
-# Doações entre Vizinhos
+# ABCDoações
 
 Aplicação web para conectar moradores das **7 cidades do ABC Paulista** (*Santo André, São Bernardo do Campo, São Caetano do Sul, Diadema, Mauá, Ribeirão Pires e Rio Grande da Serra*) que querem doar ou receber itens na comunidade.
 
