@@ -1,16 +1,29 @@
-# React + Vite
+# Frontend — Doações entre Vizinhos
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface em **React (JSX) + Vite** que consome a API FastAPI do projeto. Para instruções completas de configuração (incluindo banco de dados e backend), consulte o [README principal](../README.md).
 
-Currently, two official plugins are available:
+## Variáveis de ambiente
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Copie `.env.example` para `.env` se precisar apontar para outra URL da API:
 
-## React Compiler
+```env
+VITE_API_URL=http://127.0.0.1:8000
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Comandos
 
-## Expanding the ESLint configuration
+```powershell
+npm install                       # instala dependências
+npm run dev                       # inicia em http://localhost:5173
+node --test src/services/api.test.js  # testes da camada de API
+npm run lint                      # verifica código com ESLint
+npm run build                     # gera build de produção em dist/
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Estrutura (`src/`)
+
+- `pages/`: `PaginaPesquisa`, `PaginaLogin`, `PaginaCadastro` e `PaginaPerfil` (roteamento por `window.location.hash`).
+- `components/`: `FiltroDoacoes`, `FormularioDoacao`, `ListaDoacoes` e `ConversaDoacao`.
+- `hooks/`: `useDoacoes` (estado e sincronização da lista de doações).
+- `services/`: `api.js` (chamadas HTTP, sessão em `localStorage` e URL do WebSocket) e `api.test.js`.
+- `constants/`: `regioes.js` (as 7 cidades do ABC Paulista).

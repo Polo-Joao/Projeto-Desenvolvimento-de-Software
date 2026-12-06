@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { enviarMensagem, listarMensagens, urlWebSocket } from "../services/api";
+import styles from "./ConversaDoacao.module.css";
 
 function adicionarSemDuplicar(lista, nova) {
   return lista.some((m) => m.id === nova.id) ? lista : [...lista, nova];
@@ -12,6 +13,7 @@ function ConversaDoacao({ doacaoId }) {
   const [carregando, setCarregando] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
+  const listaRef = useRef(null);
 
   useEffect(() => {
     if (!aberto) return;
@@ -49,6 +51,12 @@ function ConversaDoacao({ doacaoId }) {
     };
   }, [aberto, doacaoId]);
 
+  useEffect(() => {
+    if (aberto && listaRef.current) {
+      listaRef.current.scrollTop = listaRef.current.scrollHeight;
+    }
+  }, [aberto, mensagens.length]);
+
   async function enviar(evento) {
     evento.preventDefault();
     const limpo = texto.trim();
@@ -80,9 +88,9 @@ function ConversaDoacao({ doacaoId }) {
           {!carregando && mensagens.length === 0 && <p>Nenhuma mensagem ainda. Comece a conversa!</p>}
 
           {mensagens.length > 0 && (
-            <ul>
+            <ul ref={listaRef} className={styles.listaMensagens}>
               {mensagens.map((m) => (
-                <li key={m.id}>
+                <li key={m.id} className={styles.itemMensagem}>
                   <strong>{m.autor_nome ?? "Vizinho"}:</strong> {m.texto}
                 </li>
               ))}
