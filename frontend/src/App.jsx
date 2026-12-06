@@ -3,13 +3,15 @@ import PaginaCadastro from "./pages/PaginaCadastro";
 import PaginaLogin from "./pages/PaginaLogin";
 import PaginaPerfil from "./pages/PaginaPerfil";
 import PaginaPesquisa from "./pages/PaginaPesquisa";
+import PaginaPublicar from "./pages/PaginaPublicar";
 import { obterSessao, sairUsuario } from "./services/api";
 
 function lerRotaDaUrl() {
-  const hash = window.location.hash;
-  if (hash === "#/login") return { pagina: "login", perfilId: null };
-  if (hash === "#/cadastro") return { pagina: "cadastro", perfilId: null };
-  const matchPerfil = hash.match(/^#\/perfil\/(\d+)$/);
+  const caminho = window.location.pathname;
+  if (caminho === "/login") return { pagina: "login", perfilId: null };
+  if (caminho === "/cadastro") return { pagina: "cadastro", perfilId: null };
+  if (caminho === "/publicar") return { pagina: "publicar", perfilId: null };
+  const matchPerfil = caminho.match(/^\/perfil\/(\d+)$/);
   if (matchPerfil) return { pagina: "perfil", perfilId: Number(matchPerfil[1]) };
   return { pagina: "pesquisa", perfilId: null };
 }
@@ -19,20 +21,20 @@ function App() {
   const [rota, setRota] = useState(lerRotaDaUrl);
 
   useEffect(() => {
-    const aoMudarHash = () => setRota(lerRotaDaUrl());
-    window.addEventListener("hashchange", aoMudarHash);
-    return () => window.removeEventListener("hashchange", aoMudarHash);
+    const aoVoltarOuAvancar = () => setRota(lerRotaDaUrl());
+    window.addEventListener("popstate", aoVoltarOuAvancar);
+    return () => window.removeEventListener("popstate", aoVoltarOuAvancar);
   }, []);
 
   function navegar(destino, perfilId = null) {
-    const hash =
+    const caminho =
       destino === "perfil" && perfilId
-        ? `#/perfil/${perfilId}`
+        ? `/perfil/${perfilId}`
         : destino === "pesquisa"
-          ? "#/"
-          : `#/${destino}`;
-    if (window.location.hash !== hash) {
-      window.location.hash = hash;
+          ? "/"
+          : `/${destino}`;
+    if (window.location.pathname !== caminho) {
+      window.history.pushState(null, "", caminho);
     }
     setRota({ pagina: destino, perfilId });
   }
@@ -56,6 +58,14 @@ function App() {
         usuario={usuario}
         aoNavegar={navegar}
       />
+    );
+  }
+
+  if (rota.pagina === "publicar") {
+    return usuario ? (
+      <PaginaPublicar usuario={usuario} aoNavegar={navegar} />
+    ) : (
+      <PaginaLogin aoAutenticar={autenticar} aoNavegar={navegar} />
     );
   }
 

@@ -1,17 +1,9 @@
-import { useState } from "react";
 import FiltroDoacoes from "../components/FiltroDoacoes";
-import FormularioDoacao from "../components/FormularioDoacao";
 import ListaDoacoes from "../components/ListaDoacoes";
 import { useDoacoes } from "../hooks/useDoacoes";
 
 function PaginaPesquisa({ usuario, aoSair, aoNavegar }) {
-  const { doacoes, carregando, erro, filtros, setFiltros, adicionar, remover } = useDoacoes();
-  const [mostrandoFormulario, setMostrandoFormulario] = useState(false);
-
-  async function publicar(dados) {
-    await adicionar(dados);
-    setMostrandoFormulario(false);
-  }
+  const { doacoes, carregando, erro, filtros, setFiltros, remover } = useDoacoes();
 
   return (
     <main>
@@ -28,29 +20,20 @@ function PaginaPesquisa({ usuario, aoSair, aoNavegar }) {
               <button type="button" onClick={() => aoNavegar("perfil", usuario.id)}>
                 Meu perfil
               </button>
-              <button type="button" onClick={() => setMostrandoFormulario((atual) => !atual)}>
-                {mostrandoFormulario ? "Fechar publicação" : "Criar publicação"}
+              <button type="button" onClick={() => aoNavegar("publicar")}>
+                Criar publicação
               </button>
               <button type="button" onClick={aoSair}>
                 Sair
               </button>
             </>
           ) : (
-            <>
-              <button type="button" onClick={() => aoNavegar("login")}>
-                Entrar
-              </button>
-              <button type="button" onClick={() => aoNavegar("cadastro")}>
-                Criar uma conta
-              </button>
-            </>
+            <button type="button" onClick={() => aoNavegar("login")}>
+              Entrar
+            </button>
           )}
         </nav>
       </header>
-
-      {usuario && mostrandoFormulario && (
-        <FormularioDoacao aoEnviar={publicar} regiaoPadrao={usuario.regiao ?? ""} />
-      )}
 
       <FiltroDoacoes filtros={filtros} aoMudar={setFiltros} />
 

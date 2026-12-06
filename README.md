@@ -4,12 +4,12 @@ Aplicação web para conectar moradores das **7 cidades do ABC Paulista** (*Sant
 
 ## Funcionalidades
 
-- **Vitrine e pesquisa (`#/`):** aberta para visitantes e usuários logados, com filtro por categoria e por cidade do ABC Paulista.
-- **Cadastro e login (`#/cadastro` e `#/login`):** autenticação por token assinado (HMAC) com senha em hash (`scrypt`). No cadastro, o usuário escolhe em qual cidade do ABC mora.
-- **Publicação com imagem obrigatória:** apenas usuários logados podem publicar itens; a imagem (`png`, `jpeg`, `webp` ou `gif`, até 1 MB) é obrigatória.
+- **Vitrine e pesquisa (`/`):** aberta para visitantes e usuários logados, com filtro por categoria e por cidade do ABC Paulista.
+- **Cadastro e login (`/cadastro` e `/login`):** autenticação por token assinado (HMAC) com senha em hash (`scrypt`). No cadastro, o usuário escolhe em qual cidade do ABC mora.
+- **Publicação com imagem obrigatória (`/publicar`):** apenas usuários logados podem publicar itens; a imagem (`png`, `jpeg`, `webp` ou `gif`, até 1 MB) é obrigatória.
 - **Exclusão restrita ao dono:** apenas quem publicou a doação pode removê-la.
 - **Dúvidas e perguntas em tempo real:** usuários logados podem trocar mensagens em cada publicação com entrega instantânea via WebSocket.
-- **Perfil público (`#/perfil/{id}`):** exibe nome, cidade, total de doações e as publicações atuais do usuário (sem expor o e-mail).
+- **Perfil público (`/perfil/{id}`):** exibe nome, cidade, total de doações e as publicações atuais do usuário (sem expor o e-mail).
 
 ## Tecnologias
 

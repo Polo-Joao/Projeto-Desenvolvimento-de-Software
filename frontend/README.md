@@ -22,7 +22,7 @@ npm run build                     # gera build de produção em dist/
 
 ## Estrutura (`src/`)
 
-- `pages/`: `PaginaPesquisa`, `PaginaLogin`, `PaginaCadastro` e `PaginaPerfil` (roteamento por `window.location.hash`).
+- `pages/`: `PaginaPesquisa`, `PaginaLogin`, `PaginaCadastro`, `PaginaPublicar` e `PaginaPerfil` (roteamento via History API: `/`, `/login`, `/cadastro`, `/publicar`, `/perfil/{id}`).
 - `components/`: `FiltroDoacoes`, `FormularioDoacao`, `ListaDoacoes` e `ConversaDoacao`.
 - `hooks/`: `useDoacoes` (estado e sincronização da lista de doações).
 - `services/`: `api.js` (chamadas HTTP, sessão em `localStorage` e URL do WebSocket) e `api.test.js`.
