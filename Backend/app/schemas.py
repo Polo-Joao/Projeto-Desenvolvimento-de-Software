@@ -35,6 +35,13 @@ class UsuarioResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class PerfilPublicoResponse(BaseModel):
+    id: int
+    nome: str
+    regiao: str | None = None
+    total_doacoes: int
+
+
 class AuthResponse(BaseModel):
     token: str
     usuario: UsuarioResponse

@@ -1,6 +1,6 @@
 import ConversaDoacao from "./ConversaDoacao";
 
-function ListaDoacoes({ doacoes, usuario, aoExcluir }) {
+function ListaDoacoes({ doacoes, usuario, aoExcluir, aoAbrirPerfil }) {
   if (doacoes.length === 0) {
     return <p>Nenhuma doação disponível no momento.</p>;
   }
@@ -14,7 +14,18 @@ function ListaDoacoes({ doacoes, usuario, aoExcluir }) {
           <p>{doacao.descricao}</p>
           <p>Categoria: {doacao.categoria}</p>
           {doacao.regiao && <p>Região: {doacao.regiao}</p>}
-          {doacao.autor_nome && <p>Doador: {doacao.autor_nome}</p>}
+          {doacao.autor_nome && (
+            <p>
+              Doador:{" "}
+              {doacao.usuario_id && aoAbrirPerfil ? (
+                <button type="button" onClick={() => aoAbrirPerfil(doacao.usuario_id)}>
+                  {doacao.autor_nome}
+                </button>
+              ) : (
+                doacao.autor_nome
+              )}
+            </p>
+          )}
 
           {usuario && (
             <>

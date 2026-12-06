@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { criarDoacao, excluirDoacao, listarDoacoes } from "../services/api";
 
-export function useDoacoes() {
+export function useDoacoes(filtrosIniciais = {}) {
   const [doacoes, setDoacoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
-  const [filtros, setFiltros] = useState({ categoria: "", regiao: "" });
+  const [filtros, setFiltros] = useState({
+    categoria: "",
+    regiao: "",
+    ...filtrosIniciais,
+  });
 
   useEffect(() => {
     let ativo = true; // evita atualizar estado se o componente já foi desmontado ou o filtro mudou

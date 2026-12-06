@@ -25,6 +25,9 @@ function PaginaPesquisa({ usuario, aoSair, aoNavegar }) {
               <span>
                 Olá, <strong>{usuario.nome}</strong>
               </span>
+              <button type="button" onClick={() => aoNavegar("perfil", usuario.id)}>
+                Meu perfil
+              </button>
               <button type="button" onClick={() => setMostrandoFormulario((atual) => !atual)}>
                 {mostrandoFormulario ? "Fechar publicação" : "Criar publicação"}
               </button>
@@ -54,7 +57,12 @@ function PaginaPesquisa({ usuario, aoSair, aoNavegar }) {
       {carregando && <p>Carregando doações...</p>}
       {erro && <p role="alert">{erro}</p>}
       {!carregando && !erro && (
-        <ListaDoacoes doacoes={doacoes} usuario={usuario} aoExcluir={remover} />
+        <ListaDoacoes
+          doacoes={doacoes}
+          usuario={usuario}
+          aoExcluir={remover}
+          aoAbrirPerfil={(id) => aoNavegar("perfil", id)}
+        />
       )}
     </main>
   );

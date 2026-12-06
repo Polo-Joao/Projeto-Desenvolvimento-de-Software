@@ -257,6 +257,28 @@ class TestDoacoesAPI(unittest.TestCase):
         self.assertEqual(len(itens), 3)
         self.assertTrue(all(item["imagem"].startswith("data:image/png;base64,") for item in itens))
 
+    def test_perfil_publico_e_filtro_por_usuario(self):
+        headers_ana, ana = self.autenticar("Ana", "ana@vizinhos.com", regiao="Santo André")
+        headers_beto, beto = self.autenticar("Beto", "beto@vizinhos.com", regiao="Diadema")
+
+        base = {"descricao": "Em bom estado", "imagem": IMG}
+        self.client.post("/doacoes", json={**base, "titulo": "Bike da Ana", "categoria": "Esportes"}, headers=headers_ana)
+        self.client.post("/doacoes", json={**base, "titulo": "Mesa do Beto", "categoria": "Moveis"}, headers=headers_beto)
+
+        # Visitante acessa perfil público de Ana sem expor e-mail
+        res = self.client.get(f"/usuarios/{ana['id']}")
+        self.assertEqual(res.status_code, 200)
+        perfil = res.json()
+        self.assertEqual(perfil, {"id": ana["id"], "nome": "Ana", "regiao": "Santo André", "total_doacoes": 1})
+        self.assertNotIn("email", perfil)
+
+        # Usuário inexistente retorna 404
+        self.assertEqual(self.client.get("/usuarios/999").status_code, 404)
+
+        # Filtro usuario_id traz apenas as doações daquele usuário
+        itens_beto = self.client.get("/doacoes", params={"usuario_id": beto["id"]}).json()
+        self.assertEqual([d["titulo"] for d in itens_beto], ["Mesa do Beto"])
+
     def test_cors_preflight_frontend(self):
         res = self.client.options(
             "/doacoes",

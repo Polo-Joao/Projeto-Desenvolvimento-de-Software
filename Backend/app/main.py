@@ -21,6 +21,7 @@ from app.schemas import (
     LoginRequest,
     MensagemCreate,
     MensagemResponse,
+    PerfilPublicoResponse,
     UsuarioCreate,
 )
 from app.seed import garantir_dados_iniciais
@@ -83,11 +84,28 @@ def login_usuario(dados: LoginRequest, db: Session = Depends(get_db)):
     return {"token": criar_token(usuario.id), "usuario": usuario}
 
 
+# Perfil público de um usuário (sem expor e-mail)
+@app.get("/usuarios/{usuario_id}", response_model=PerfilPublicoResponse)
+def obter_perfil_usuario(usuario_id: int, db: Session = Depends(get_db)):
+    usuario = db.get(models.Usuario, usuario_id)
+    if usuario is None:
+        raise HTTPException(status_code=404, detail="Perfil não encontrado.")
+
+    total = db.query(models.Doacao).filter(models.Doacao.usuario_id == usuario_id).count()
+    return {
+        "id": usuario.id,
+        "nome": usuario.nome,
+        "regiao": usuario.regiao,
+        "total_doacoes": total,
+    }
+
+
 # Consulta as doações (aberta para visitantes e usuários logados)
 @app.get("/doacoes", response_model=list[DoacaoResponse])
 def listar_doacoes(
     categoria: str | None = None,
     regiao: str | None = None,
+    usuario_id: int | None = None,
     db: Session = Depends(get_db),
 ):
     consulta = db.query(models.Doacao)
@@ -96,6 +114,8 @@ def listar_doacoes(
         consulta = consulta.filter(models.Doacao.categoria.ilike(f"%{categoria}%"))
     if regiao:
         consulta = consulta.filter(models.Doacao.regiao.ilike(f"%{regiao}%"))
+    if usuario_id is not None:
+        consulta = consulta.filter(models.Doacao.usuario_id == usuario_id)
     return consulta.all()
 
 

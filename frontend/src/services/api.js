@@ -81,10 +81,15 @@ export const loginUsuario = async (dados) => {
 
 export const sairUsuario = () => salvarSessao(null);
 
-export const listarDoacoes = ({ categoria = "", regiao = "" } = {}) => {
+export const obterPerfil = (id) => requisitar(`/usuarios/${id}`);
+
+export const listarDoacoes = ({ categoria = "", regiao = "", usuario_id = "" } = {}) => {
   const params = new URLSearchParams();
   if (categoria) params.set("categoria", categoria);
   if (regiao) params.set("regiao", regiao);
+  if (usuario_id !== "" && usuario_id !== null && usuario_id !== undefined) {
+    params.set("usuario_id", String(usuario_id));
+  }
   const query = params.toString();
   return requisitar(query ? `/doacoes?${query}` : "/doacoes");
 };

@@ -7,6 +7,7 @@ import {
   listarDoacoes,
   listarMensagens,
   loginUsuario,
+  obterPerfil,
   obterSessao,
   sairUsuario,
   urlWebSocket,
@@ -36,6 +37,20 @@ describe("services/api", () => {
 
     await listarDoacoes({ categoria: "Livros", regiao: "" });
     assert.match(urlChamada, /\/doacoes\?categoria=Livros$/);
+  });
+
+  it("listarDoacoes envia usuario_id e obterPerfil consulta /usuarios/{id}", async () => {
+    const urls = [];
+    globalThis.fetch = async (url) => {
+      urls.push(url);
+      return { ok: true, json: async () => ({ id: 3, nome: "Ana" }) };
+    };
+
+    await listarDoacoes({ usuario_id: 3 });
+    await obterPerfil(3);
+
+    assert.match(urls[0], /\/doacoes\?usuario_id=3$/);
+    assert.match(urls[1], /\/usuarios\/3$/);
   });
 
   it("loginUsuario salva sessao e envia token Bearer nas proximas chamadas", async () => {
