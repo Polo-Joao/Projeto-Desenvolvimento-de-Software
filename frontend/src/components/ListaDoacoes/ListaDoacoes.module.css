@@ -1,0 +1,88 @@
+.grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espaco-4);
+}
+
+@media (min-width: 40rem) {
+  .grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espaco-5);
+  }
+}
+
+@media (min-width: 60rem) {
+  .grade {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.esqueletoCard {
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-card);
+  overflow: hidden;
+}
+
+.esqueletoFoto {
+  aspect-ratio: 4 / 3;
+  background-color: var(--cor-acento-suave);
+}
+
+.esqueletoCorpo {
+  padding: var(--espaco-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.esqueletoLinhaCurta {
+  height: var(--espaco-4);
+  width: 45%;
+  border-radius: var(--raio-pilula);
+  background-color: var(--cor-acento-suave);
+}
+
+.esqueletoLinha {
+  height: var(--espaco-4);
+  width: 100%;
+  border-radius: var(--raio-campo);
+  background-color: var(--cor-borda);
+}
+
+.estadoTexto {
+  grid-column: 1 / -1;
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.estadoVazio {
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-card);
+  padding: var(--espaco-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.estadoErro {
+  background-color: var(--cor-perigo-suave);
+  border: 1px solid var(--cor-perigo);
+  border-radius: var(--raio-card);
+  padding: var(--espaco-5);
+  color: var(--cor-perigo);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.estadoMensagem {
+  max-width: var(--largura-leitura);
+  font-weight: 700;
+}
+
+.estadoDica {
+  max-width: var(--largura-leitura);
+  color: var(--cor-texto-secundario);
+}

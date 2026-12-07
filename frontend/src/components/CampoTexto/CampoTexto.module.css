@@ -1,0 +1,26 @@
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+.controle {
+  width: 100%;
+  min-height: var(--alvo-toque);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-campo);
+  background-color: var(--cor-superficie);
+  font-size: var(--texto-base);
+  font-weight: 400;
+  color: var(--cor-texto);
+}
+
+.area {
+  composes: controle;
+  min-height: 6rem;
+  resize: vertical;
+}

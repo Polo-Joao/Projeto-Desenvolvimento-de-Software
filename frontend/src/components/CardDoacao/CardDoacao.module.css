@@ -1,0 +1,101 @@
+.card {
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-card);
+  box-shadow: var(--sombra-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.fotoWrap {
+  aspect-ratio: 4 / 3;
+  background-color: var(--cor-acento-suave);
+  overflow: hidden;
+}
+
+.foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.semFoto {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espaco-4);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.corpo {
+  padding: var(--espaco-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  flex: 1;
+}
+
+.metaTopo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.pilula {
+  display: inline-block;
+  padding: var(--espaco-1) var(--espaco-3);
+  border-radius: var(--raio-pilula);
+  background-color: var(--cor-acento-suave);
+  color: var(--cor-acento);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  line-height: var(--entrelinha-curta);
+}
+
+.regiao {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.titulo {
+  font-size: var(--texto-lg);
+}
+
+.descricao {
+  color: var(--cor-texto);
+  max-width: var(--largura-leitura);
+}
+
+.doador {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.acoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin-top: auto;
+  padding-top: var(--espaco-2);
+}
+
+.zonaPerigo {
+  border-top: 1px solid var(--cor-borda);
+  padding-top: var(--espaco-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.confirmacaoTexto {
+  width: 100%;
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  color: var(--cor-perigo);
+}

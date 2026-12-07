@@ -1,0 +1,36 @@
+.cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+@media (min-width: 60rem) {
+  .cabecalho {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.identidade {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+}
+
+.subtitulo {
+  color: var(--cor-texto-secundario);
+  max-width: var(--largura-leitura);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.saudacao {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}

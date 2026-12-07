@@ -1,4 +1,6 @@
-import FormularioDoacao from "../components/FormularioDoacao";
+import Botao from "../components/Botao/Botao";
+import FormularioDoacao from "../components/FormularioDoacao/FormularioDoacao";
+import Pagina from "../components/Pagina/Pagina";
 import { criarDoacao } from "../services/api";
 
 function PaginaPublicar({ usuario, aoNavegar }) {
@@ -8,15 +10,15 @@ function PaginaPublicar({ usuario, aoNavegar }) {
   }
 
   return (
-    <main>
+    <Pagina>
       <nav>
-        <button type="button" onClick={() => aoNavegar("pesquisa")}>
+        <Botao variante="secundaria" onClick={() => aoNavegar("pesquisa")}>
           Voltar para pesquisa
-        </button>
+        </Botao>
       </nav>
 
       <FormularioDoacao aoEnviar={publicar} regiaoPadrao={usuario.regiao ?? ""} />
-    </main>
+    </Pagina>
   );
 }
 

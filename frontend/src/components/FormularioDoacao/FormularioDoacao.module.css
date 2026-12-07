@@ -1,0 +1,43 @@
+.painel {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-painel);
+  box-shadow: var(--sombra-elevada);
+  padding: var(--espaco-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.linhaDupla {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espaco-4);
+}
+
+@media (min-width: 40rem) {
+  .linhaDupla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.previa {
+  width: 12rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--raio-card);
+  border: 1px solid var(--cor-borda);
+}
+
+.erro {
+  padding: var(--espaco-3);
+  border-radius: var(--raio-campo);
+  border: 1px solid var(--cor-perigo);
+  background-color: var(--cor-perigo-suave);
+  color: var(--cor-perigo);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}

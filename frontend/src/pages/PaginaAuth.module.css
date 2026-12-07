@@ -1,0 +1,48 @@
+.painel {
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-painel);
+  box-shadow: var(--sombra-elevada);
+  padding: var(--espaco-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.subtitulo {
+  color: var(--cor-texto-secundario);
+  max-width: var(--largura-leitura);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.erro {
+  padding: var(--espaco-3);
+  border-radius: var(--raio-campo);
+  border: 1px solid var(--cor-perigo);
+  background-color: var(--cor-perigo-suave);
+  color: var(--cor-perigo);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.rodape {
+  border-top: 1px solid var(--cor-borda);
+  padding-top: var(--espaco-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}

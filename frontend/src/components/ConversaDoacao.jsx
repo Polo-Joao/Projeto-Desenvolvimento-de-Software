@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { denunciarMensagem, enviarMensagem, listarMensagens, urlWebSocket } from "../services/api";
+import Botao from "./Botao/Botao";
 import DenunciaBotao from "./DenunciaBotao";
 import styles from "./ConversaDoacao.module.css";
 
@@ -76,23 +77,31 @@ function ConversaDoacao({ doacaoId, usuarioId }) {
   }
 
   return (
-    <div>
-      <button type="button" onClick={() => setAberto((atual) => !atual)}>
+    <div className={styles.caixa}>
+      <Botao variante="primaria" onClick={() => setAberto((atual) => !atual)}>
         {aberto ? "Fechar dúvidas e perguntas" : "Dúvidas e perguntas"}
-      </button>
+      </Botao>
 
       {aberto && (
-        <div>
-          {carregando && <p>Carregando conversa...</p>}
-          {erro && <p role="alert">{erro}</p>}
+        <div className={styles.painel}>
+          {carregando && <p className={styles.estado}>Carregando conversa...</p>}
+          {erro && (
+            <p className={styles.erro} role="alert">
+              {erro}
+            </p>
+          )}
 
-          {!carregando && mensagens.length === 0 && <p>Nenhuma mensagem ainda. Comece a conversa!</p>}
+          {!carregando && mensagens.length === 0 && (
+            <p className={styles.estado}>Nenhuma mensagem ainda. Comece a conversa!</p>
+          )}
 
           {mensagens.length > 0 && (
             <ul ref={listaRef} className={styles.listaMensagens}>
               {mensagens.map((m) => (
                 <li key={m.id} className={styles.itemMensagem}>
-                  <strong>{m.autor_nome ?? "Vizinho"}:</strong> {m.texto}
+                  <span>
+                    <strong>{m.autor_nome ?? "Vizinho"}:</strong> {m.texto}
+                  </span>
                   {m.autor_id !== usuarioId && (
                     <DenunciaBotao
                       rotulo="Denunciar mensagem"
@@ -104,17 +113,19 @@ function ConversaDoacao({ doacaoId, usuarioId }) {
             </ul>
           )}
 
-          <form onSubmit={enviar}>
+          <form className={styles.formulario} onSubmit={enviar}>
             <input
+              className={styles.entrada}
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               placeholder="Escreva uma mensagem..."
+              aria-label="Escreva uma mensagem"
               maxLength={500}
               required
             />
-            <button type="submit" disabled={enviando}>
+            <Botao type="submit" disabled={enviando}>
               {enviando ? "Enviando..." : "Enviar"}
-            </button>
+            </Botao>
           </form>
         </div>
       )}

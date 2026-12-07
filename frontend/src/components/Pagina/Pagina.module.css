@@ -1,0 +1,16 @@
+.pagina {
+  width: 100%;
+  max-width: var(--largura-pagina);
+  margin: 0 auto;
+  padding: var(--espaco-5) var(--espaco-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+}
+
+@media (min-width: 40rem) {
+  .pagina {
+    padding: var(--espaco-6) var(--espaco-5);
+    gap: var(--espaco-6);
+  }
+}

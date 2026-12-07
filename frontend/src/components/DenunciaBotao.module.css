@@ -1,0 +1,34 @@
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-campo);
+  background-color: var(--cor-superficie);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.status {
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio-campo);
+  background-color: var(--cor-acento-suave);
+  color: var(--cor-acento);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.erro {
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio-campo);
+  border: 1px solid var(--cor-perigo);
+  background-color: var(--cor-perigo-suave);
+  color: var(--cor-perigo);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}

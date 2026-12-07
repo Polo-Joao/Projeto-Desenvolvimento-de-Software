@@ -33,9 +33,15 @@ h3 {
 }
 
 h1 {
-  font-size: var(--texto-2xl);
+  font-size: var(--texto-xl);
   font-weight: 700;
   letter-spacing: -0.02em;
+}
+
+@media (min-width: 40rem) {
+  h1 {
+    font-size: var(--texto-2xl);
+  }
 }
 
 h2 {
@@ -51,7 +57,15 @@ h3 {
 
 p {
   margin: 0;
-  max-width: var(--largura-leitura);
+}
+
+a {
+  color: var(--cor-acento);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--cor-acento-hover);
 }
 
 img {
@@ -81,10 +95,4 @@ button:disabled {
 :focus-visible {
   outline: 3px solid var(--cor-acento);
   outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
 }

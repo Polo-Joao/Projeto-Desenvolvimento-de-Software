@@ -1,6 +1,11 @@
 import { useState } from "react";
+import Botao from "../components/Botao/Botao";
+import CampoSelect from "../components/CampoSelect/CampoSelect";
+import CampoTexto from "../components/CampoTexto/CampoTexto";
+import Pagina from "../components/Pagina/Pagina";
 import { CIDADES_ABC } from "../constants/regioes";
 import { cadastrarUsuario } from "../services/api";
+import styles from "./PaginaAuth.module.css";
 
 function PaginaCadastro({ aoAutenticar, aoNavegar }) {
   const [campos, setCampos] = useState({ nome: "", email: "", senha: "", regiao: "" });
@@ -27,24 +32,38 @@ function PaginaCadastro({ aoAutenticar, aoNavegar }) {
   }
 
   return (
-    <main>
-      <h1>Criar conta</h1>
-      <p>Cadastre-se para doar itens e trocar mensagens na comunidade.</p>
+    <Pagina>
+      <section className={styles.painel}>
+        <div className={styles.cabecalho}>
+          <h1>Criar conta</h1>
+          <p className={styles.subtitulo}>
+            Cadastre-se para doar itens e trocar mensagens na comunidade.
+          </p>
+        </div>
 
-      <form onSubmit={enviar}>
-        <label>
-          Nome
-          <input name="nome" value={campos.nome} onChange={atualizar} minLength={2} maxLength={100} required />
-        </label>
+        <form className={styles.formulario} onSubmit={enviar}>
+          <CampoTexto
+            rotulo="Nome"
+            name="nome"
+            value={campos.nome}
+            onChange={atualizar}
+            minLength={2}
+            maxLength={100}
+            required
+          />
 
-        <label>
-          E-mail
-          <input type="email" name="email" value={campos.email} onChange={atualizar} maxLength={150} required />
-        </label>
+          <CampoTexto
+            rotulo="E-mail"
+            type="email"
+            name="email"
+            value={campos.email}
+            onChange={atualizar}
+            maxLength={150}
+            required
+          />
 
-        <label>
-          Senha
-          <input
+          <CampoTexto
+            rotulo="Senha"
             type="password"
             name="senha"
             value={campos.senha}
@@ -53,36 +72,43 @@ function PaginaCadastro({ aoAutenticar, aoNavegar }) {
             maxLength={100}
             required
           />
-        </label>
 
-        <label>
-          Cidade (ABC Paulista)
-          <select name="regiao" value={campos.regiao} onChange={atualizar} required>
+          <CampoSelect
+            rotulo="Cidade (ABC Paulista)"
+            name="regiao"
+            value={campos.regiao}
+            onChange={atualizar}
+            required
+          >
             <option value="">Selecione onde você mora</option>
             {CIDADES_ABC.map((cidade) => (
               <option key={cidade} value={cidade}>
                 {cidade}
               </option>
             ))}
-          </select>
-        </label>
+          </CampoSelect>
 
-        {erro && <p role="alert">{erro}</p>}
+          {erro && (
+            <p className={styles.erro} role="alert">
+              {erro}
+            </p>
+          )}
 
-        <button type="submit" disabled={enviando}>
-          {enviando ? "Cadastrando..." : "Cadastrar"}
-        </button>
-      </form>
+          <Botao type="submit" disabled={enviando}>
+            {enviando ? "Cadastrando..." : "Cadastrar"}
+          </Botao>
+        </form>
 
-      <div>
-        <button type="button" onClick={() => aoNavegar("login")}>
-          Já tenho conta
-        </button>
-        <button type="button" onClick={() => aoNavegar("pesquisa")}>
-          Voltar para pesquisa
-        </button>
-      </div>
-    </main>
+        <div className={styles.rodape}>
+          <Botao variante="secundaria" onClick={() => aoNavegar("login")}>
+            Já tenho conta
+          </Botao>
+          <Botao variante="secundaria" onClick={() => aoNavegar("pesquisa")}>
+            Voltar para pesquisa
+          </Botao>
+        </div>
+      </section>
+    </Pagina>
   );
 }
 

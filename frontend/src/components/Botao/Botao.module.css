@@ -1,0 +1,55 @@
+.base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-toque);
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio-campo);
+  border: 2px solid transparent;
+  font-size: var(--texto-base);
+  font-weight: 700;
+  line-height: var(--entrelinha-curta);
+  transition:
+    background-color var(--transicao-curta),
+    border-color var(--transicao-curta),
+    color var(--transicao-curta);
+}
+
+.primaria {
+  composes: base;
+  background-color: var(--cor-acento);
+  border-color: var(--cor-acento);
+  color: var(--cor-sobre-acento);
+}
+
+.primaria:hover:not(:disabled) {
+  background-color: var(--cor-acento-hover);
+  border-color: var(--cor-acento-hover);
+}
+
+.secundaria {
+  composes: base;
+  background-color: var(--cor-superficie);
+  border-color: var(--cor-borda-forte);
+  color: var(--cor-texto);
+}
+
+.secundaria:hover:not(:disabled) {
+  background-color: var(--cor-acento-suave);
+  border-color: var(--cor-acento);
+  color: var(--cor-acento);
+}
+
+.perigo {
+  composes: base;
+  background-color: var(--cor-perigo-suave);
+  border-color: var(--cor-perigo);
+  color: var(--cor-perigo);
+}
+
+.perigo:hover:not(:disabled) {
+  background-color: var(--cor-perigo);
+  border-color: var(--cor-perigo);
+  color: var(--cor-sobre-acento);
+}

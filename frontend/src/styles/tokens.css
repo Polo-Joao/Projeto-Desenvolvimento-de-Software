@@ -17,6 +17,7 @@
   --cor-perigo: #B42318;            /* Vermelho-tijolo: 6.96:1 com texto branco */
 
   /* Derivados funcionais (sem introduzir novas matizes) */
+  --cor-sobre-acento: #FFFFFF;
   --cor-borda: color-mix(in srgb, var(--cor-texto) 16%, var(--cor-superficie));
   --cor-borda-forte: color-mix(in srgb, var(--cor-texto) 32%, var(--cor-superficie));
   --cor-acento-hover: color-mix(in srgb, var(--cor-acento) 84%, var(--cor-texto));

@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { MOTIVOS_DENUNCIA } from "../constants/denuncias";
+import Botao from "./Botao/Botao";
+import CampoSelect from "./CampoSelect/CampoSelect";
+import CampoTexto from "./CampoTexto/CampoTexto";
+import styles from "./DenunciaBotao.module.css";
 
 function DenunciaBotao({ rotulo = "Denunciar", aoEnviar }) {
   const [aberto, setAberto] = useState(false);
@@ -10,7 +14,11 @@ function DenunciaBotao({ rotulo = "Denunciar", aoEnviar }) {
   const [erro, setErro] = useState("");
 
   if (enviado) {
-    return <p role="status">Denúncia enviada. Obrigado por avisar.</p>;
+    return (
+      <p className={styles.status} role="status">
+        Denúncia enviada. Obrigado por avisar.
+      </p>
+    );
   }
 
   function cancelar() {
@@ -34,39 +42,50 @@ function DenunciaBotao({ rotulo = "Denunciar", aoEnviar }) {
 
   if (!aberto) {
     return (
-      <button type="button" onClick={() => setAberto(true)}>
+      <Botao variante="secundaria" onClick={() => setAberto(true)}>
         {rotulo}
-      </button>
+      </Botao>
     );
   }
 
   return (
-    <form onSubmit={enviar}>
-      <label>
-        Motivo da denúncia
-        <select value={motivo} onChange={(e) => setMotivo(e.target.value)} required>
-          <option value="">Selecione um motivo</option>
-          {MOTIVOS_DENUNCIA.map((m) => (
-            <option key={m.valor} value={m.valor}>
-              {m.rotulo}
-            </option>
-          ))}
-        </select>
-      </label>
+    <form className={styles.formulario} onSubmit={enviar}>
+      <CampoSelect
+        rotulo="Motivo da denúncia"
+        value={motivo}
+        onChange={(e) => setMotivo(e.target.value)}
+        required
+      >
+        <option value="">Selecione um motivo</option>
+        {MOTIVOS_DENUNCIA.map((m) => (
+          <option key={m.valor} value={m.valor}>
+            {m.rotulo}
+          </option>
+        ))}
+      </CampoSelect>
 
-      <label>
-        Detalhes (opcional)
-        <textarea value={detalhes} onChange={(e) => setDetalhes(e.target.value)} maxLength={300} />
-      </label>
+      <CampoTexto
+        rotulo="Detalhes (opcional)"
+        value={detalhes}
+        onChange={(e) => setDetalhes(e.target.value)}
+        maxLength={300}
+        multilinha
+      />
 
-      {erro && <p role="alert">{erro}</p>}
+      {erro && (
+        <p className={styles.erro} role="alert">
+          {erro}
+        </p>
+      )}
 
-      <button type="submit" disabled={enviando}>
-        {enviando ? "Enviando..." : "Enviar denúncia"}
-      </button>
-      <button type="button" onClick={cancelar}>
-        Cancelar
-      </button>
+      <div className={styles.acoes}>
+        <Botao type="submit" disabled={enviando}>
+          {enviando ? "Enviando..." : "Enviar denúncia"}
+        </Botao>
+        <Botao variante="secundaria" onClick={cancelar}>
+          Cancelar
+        </Botao>
+      </div>
     </form>
   );
 }

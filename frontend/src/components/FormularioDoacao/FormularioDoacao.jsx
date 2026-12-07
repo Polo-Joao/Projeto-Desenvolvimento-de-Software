@@ -1,6 +1,10 @@
 import { useState } from "react";
-import { CATEGORIAS_DOACAO } from "../constants/categorias";
-import { CIDADES_ABC } from "../constants/regioes";
+import { CATEGORIAS_DOACAO } from "../../constants/categorias";
+import { CIDADES_ABC } from "../../constants/regioes";
+import Botao from "../Botao/Botao";
+import CampoSelect from "../CampoSelect/CampoSelect";
+import CampoTexto from "../CampoTexto/CampoTexto";
+import styles from "./FormularioDoacao.module.css";
 
 const VAZIO = { titulo: "", descricao: "", categoria: "", regiao: "", imagem: "" };
 const LIMITE_IMAGEM = 1024 * 1024; // 1 MB, abaixo do limite do backend após o base64
@@ -59,55 +63,82 @@ function FormularioDoacao({ aoEnviar, regiaoPadrao = "" }) {
   }
 
   return (
-    <form onSubmit={enviar}>
-      <h2>Publicar doação</h2>
+    <form className={styles.painel} onSubmit={enviar}>
+      <h1>Publicar doação</h1>
 
-      <label>
-        Título
-        <input name="titulo" value={campos.titulo} onChange={atualizar} minLength={3} maxLength={100} required />
-      </label>
+      <CampoTexto
+        rotulo="Título"
+        name="titulo"
+        value={campos.titulo}
+        onChange={atualizar}
+        minLength={3}
+        maxLength={100}
+        required
+      />
 
-      <label>
-        Descrição
-        <textarea name="descricao" value={campos.descricao} onChange={atualizar} minLength={5} maxLength={500} required />
-      </label>
+      <CampoTexto
+        rotulo="Descrição"
+        name="descricao"
+        value={campos.descricao}
+        onChange={atualizar}
+        minLength={5}
+        maxLength={500}
+        multilinha
+        required
+      />
 
-      <label>
-        Categoria
-        <select name="categoria" value={campos.categoria} onChange={atualizar} required>
+      <div className={styles.linhaDupla}>
+        <CampoSelect
+          rotulo="Categoria"
+          name="categoria"
+          value={campos.categoria}
+          onChange={atualizar}
+          required
+        >
           <option value="">Selecione uma categoria</option>
           {CATEGORIAS_DOACAO.map((categoria) => (
             <option key={categoria} value={categoria}>
               {categoria}
             </option>
           ))}
-        </select>
-      </label>
+        </CampoSelect>
 
-      <label>
-        Região (opcional)
-        <select name="regiao" value={campos.regiao} onChange={atualizar}>
+        <CampoSelect
+          rotulo="Região (opcional)"
+          name="regiao"
+          value={campos.regiao}
+          onChange={atualizar}
+        >
           <option value="">Não informar</option>
           {CIDADES_ABC.map((cidade) => (
             <option key={cidade} value={cidade}>
               {cidade}
             </option>
           ))}
-        </select>
-      </label>
+        </CampoSelect>
+      </div>
 
-      <label>
-        Imagem
-        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={escolherImagem} required />
-      </label>
+      <CampoTexto
+        rotulo="Imagem (até 1 MB)"
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        onChange={escolherImagem}
+        required
+      />
 
-      {campos.imagem && <img src={campos.imagem} alt="Pré-visualização" width="120" />}
+      {campos.imagem && (
+        <img className={styles.previa} src={campos.imagem} alt="Pré-visualização da doação" />
+      )}
 
-      {erro && <p role="alert">{erro}</p>}
+      {erro && (
+        <p className={styles.erro} role="alert">
+          {erro}
+        </p>
+      )}
 
-      <button type="submit" disabled={enviando}>
+      <Botao type="submit" disabled={enviando}>
         {enviando ? "Publicando..." : "Publicar"}
-      </button>
+      </Botao>
     </form>
   );
 }

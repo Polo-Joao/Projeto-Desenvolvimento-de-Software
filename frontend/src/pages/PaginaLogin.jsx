@@ -1,5 +1,9 @@
 import { useState } from "react";
+import Botao from "../components/Botao/Botao";
+import CampoTexto from "../components/CampoTexto/CampoTexto";
+import Pagina from "../components/Pagina/Pagina";
 import { loginUsuario } from "../services/api";
+import styles from "./PaginaAuth.module.css";
 
 function PaginaLogin({ aoAutenticar, aoNavegar }) {
   const [campos, setCampos] = useState({ email: "", senha: "" });
@@ -26,19 +30,28 @@ function PaginaLogin({ aoAutenticar, aoNavegar }) {
   }
 
   return (
-    <main>
-      <h1>Entrar</h1>
-      <p>Acesse sua conta para publicar doações e conversar com outros vizinhos.</p>
+    <Pagina>
+      <section className={styles.painel}>
+        <div className={styles.cabecalho}>
+          <h1>Entrar</h1>
+          <p className={styles.subtitulo}>
+            Acesse sua conta para publicar doações e conversar com outros vizinhos.
+          </p>
+        </div>
 
-      <form onSubmit={enviar}>
-        <label>
-          E-mail
-          <input type="email" name="email" value={campos.email} onChange={atualizar} maxLength={150} required />
-        </label>
+        <form className={styles.formulario} onSubmit={enviar}>
+          <CampoTexto
+            rotulo="E-mail"
+            type="email"
+            name="email"
+            value={campos.email}
+            onChange={atualizar}
+            maxLength={150}
+            required
+          />
 
-        <label>
-          Senha
-          <input
+          <CampoTexto
+            rotulo="Senha"
             type="password"
             name="senha"
             value={campos.senha}
@@ -47,24 +60,28 @@ function PaginaLogin({ aoAutenticar, aoNavegar }) {
             maxLength={100}
             required
           />
-        </label>
 
-        {erro && <p role="alert">{erro}</p>}
+          {erro && (
+            <p className={styles.erro} role="alert">
+              {erro}
+            </p>
+          )}
 
-        <button type="submit" disabled={enviando}>
-          {enviando ? "Entrando..." : "Entrar"}
-        </button>
-      </form>
+          <Botao type="submit" disabled={enviando}>
+            {enviando ? "Entrando..." : "Entrar"}
+          </Botao>
+        </form>
 
-      <div>
-        <button type="button" onClick={() => aoNavegar("cadastro")}>
-          Criar uma conta
-        </button>
-        <button type="button" onClick={() => aoNavegar("pesquisa")}>
-          Voltar para pesquisa
-        </button>
-      </div>
-    </main>
+        <div className={styles.rodape}>
+          <Botao variante="secundaria" onClick={() => aoNavegar("cadastro")}>
+            Criar uma conta
+          </Botao>
+          <Botao variante="secundaria" onClick={() => aoNavegar("pesquisa")}>
+            Voltar para pesquisa
+          </Botao>
+        </div>
+      </section>
+    </Pagina>
   );
 }
 

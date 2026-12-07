@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import Botao from "../components/Botao/Botao";
 import DenunciaBotao from "../components/DenunciaBotao";
-import ListaDoacoes from "../components/ListaDoacoes";
+import ListaDoacoes from "../components/ListaDoacoes/ListaDoacoes";
+import Pagina from "../components/Pagina/Pagina";
 import { useDoacoes } from "../hooks/useDoacoes";
 import { denunciarPerfil, obterPerfil } from "../services/api";
+import styles from "./PaginaPerfil.module.css";
 
 function PaginaPerfil({ perfilId, usuario, aoNavegar }) {
   const [perfil, setPerfil] = useState(null);
@@ -35,22 +38,28 @@ function PaginaPerfil({ perfilId, usuario, aoNavegar }) {
   const totalDoacoes = carregandoDoacoes ? perfil?.total_doacoes : doacoes.length;
 
   return (
-    <main>
+    <Pagina>
       <nav>
-        <button type="button" onClick={() => aoNavegar("pesquisa")}>
+        <Botao variante="secundaria" onClick={() => aoNavegar("pesquisa")}>
           Voltar para pesquisa
-        </button>
+        </Botao>
       </nav>
 
-      {carregandoPerfil && <p>Carregando perfil...</p>}
-      {erroPerfil && <p role="alert">{erroPerfil}</p>}
+      {carregandoPerfil && <p className={styles.estado}>Carregando perfil...</p>}
+      {erroPerfil && (
+        <p className={styles.erro} role="alert">
+          {erroPerfil}
+        </p>
+      )}
 
       {perfil && (
         <>
-          <section>
+          <section className={styles.cartaoPerfil}>
             <h1>{perfil.nome}</h1>
-            <p>Cidade: {perfil.regiao ?? "Não informada"}</p>
-            <p>Doações publicadas: {totalDoacoes}</p>
+            <div className={styles.metadados}>
+              <span>Cidade: {perfil.regiao ?? "Não informada"}</span>
+              <span>Doações publicadas: {totalDoacoes}</span>
+            </div>
             {usuario && usuario.id !== perfil.id && (
               <DenunciaBotao
                 rotulo="Denunciar perfil"
@@ -59,17 +68,19 @@ function PaginaPerfil({ perfilId, usuario, aoNavegar }) {
             )}
           </section>
 
-          <section>
+          <section className={styles.secaoPublicacoes}>
             <h2>Publicações atuais</h2>
-            {carregandoDoacoes && <p>Carregando publicações...</p>}
-            {erroDoacoes && <p role="alert">{erroDoacoes}</p>}
-            {!carregandoDoacoes && !erroDoacoes && (
-              <ListaDoacoes doacoes={doacoes} usuario={usuario} aoExcluir={remover} />
-            )}
+            <ListaDoacoes
+              doacoes={doacoes}
+              carregando={carregandoDoacoes}
+              erro={erroDoacoes}
+              usuario={usuario}
+              aoExcluir={remover}
+            />
           </section>
         </>
       )}
-    </main>
+    </Pagina>
   );
 }
 
