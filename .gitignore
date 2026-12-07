@@ -20,3 +20,8 @@ dist/
 # Sistema operacional
 Thumbs.db
 .DS_Store
+
+# Skills locais de agentes
+.agents/
+.zencoder/
+skills-lock.json
