@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import DenunciaBotao from "../components/DenunciaBotao";
 import ListaDoacoes from "../components/ListaDoacoes";
 import { useDoacoes } from "../hooks/useDoacoes";
-import { obterPerfil } from "../services/api";
+import { denunciarPerfil, obterPerfil } from "../services/api";
 
 function PaginaPerfil({ perfilId, usuario, aoNavegar }) {
   const [perfil, setPerfil] = useState(null);
@@ -50,6 +51,12 @@ function PaginaPerfil({ perfilId, usuario, aoNavegar }) {
             <h1>{perfil.nome}</h1>
             <p>Cidade: {perfil.regiao ?? "Não informada"}</p>
             <p>Doações publicadas: {totalDoacoes}</p>
+            {usuario && usuario.id !== perfil.id && (
+              <DenunciaBotao
+                rotulo="Denunciar perfil"
+                aoEnviar={(dados) => denunciarPerfil(perfil.id, dados)}
+              />
+            )}
           </section>
 
           <section>

@@ -29,7 +29,7 @@ function ListaDoacoes({ doacoes, usuario, aoExcluir, aoAbrirPerfil }) {
 
           {usuario && (
             <>
-              <ConversaDoacao doacaoId={doacao.id} />
+              <ConversaDoacao doacaoId={doacao.id} usuarioId={usuario.id} />
               {doacao.usuario_id === usuario.id && (
                 <button type="button" onClick={() => aoExcluir(doacao.id)}>
                   Excluir

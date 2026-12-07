@@ -51,3 +51,18 @@ class Mensagem(Base):
     @property
     def autor_nome(self) -> str | None:
         return self.autor.nome if self.autor else None
+
+
+class Denuncia(Base):
+    __tablename__ = "denuncias"
+
+    id = Column(Integer, primary_key=True, index=True)
+    denunciante_id = Column(Integer, ForeignKey("usuarios.id"), nullable=False)
+    usuario_denunciado_id = Column(Integer, ForeignKey("usuarios.id"), nullable=False, index=True)
+    tipo = Column(String(20), nullable=False)  # "perfil" ou "mensagem"
+    # SET NULL + texto guardado: a prova permanece mesmo se a mensagem/doação for apagada
+    mensagem_id = Column(Integer, ForeignKey("mensagens.id", ondelete="SET NULL"), nullable=True)
+    mensagem_texto = Column(Text, nullable=True)
+    motivo = Column(String(30), nullable=False)
+    detalhes = Column(Text, nullable=True)
+    criada_em = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { enviarMensagem, listarMensagens, urlWebSocket } from "../services/api";
+import { denunciarMensagem, enviarMensagem, listarMensagens, urlWebSocket } from "../services/api";
+import DenunciaBotao from "./DenunciaBotao";
 import styles from "./ConversaDoacao.module.css";
 
 function adicionarSemDuplicar(lista, nova) {
   return lista.some((m) => m.id === nova.id) ? lista : [...lista, nova];
 }
 
-function ConversaDoacao({ doacaoId }) {
+function ConversaDoacao({ doacaoId, usuarioId }) {
   const [aberto, setAberto] = useState(false);
   const [mensagens, setMensagens] = useState([]);
   const [texto, setTexto] = useState("");
@@ -92,6 +93,12 @@ function ConversaDoacao({ doacaoId }) {
               {mensagens.map((m) => (
                 <li key={m.id} className={styles.itemMensagem}>
                   <strong>{m.autor_nome ?? "Vizinho"}:</strong> {m.texto}
+                  {m.autor_id !== usuarioId && (
+                    <DenunciaBotao
+                      rotulo="Denunciar mensagem"
+                      aoEnviar={(dados) => denunciarMensagem(m.id, dados)}
+                    />
+                  )}
                 </li>
               ))}
             </ul>

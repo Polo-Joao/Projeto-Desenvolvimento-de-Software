@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CATEGORIAS_DOACAO } from "../constants/categorias";
 import { CIDADES_ABC } from "../constants/regioes";
 
 const VAZIO = { titulo: "", descricao: "", categoria: "", regiao: "", imagem: "" };
@@ -73,7 +74,14 @@ function FormularioDoacao({ aoEnviar, regiaoPadrao = "" }) {
 
       <label>
         Categoria
-        <input name="categoria" value={campos.categoria} onChange={atualizar} minLength={3} maxLength={50} required />
+        <select name="categoria" value={campos.categoria} onChange={atualizar} required>
+          <option value="">Selecione uma categoria</option>
+          {CATEGORIAS_DOACAO.map((categoria) => (
+            <option key={categoria} value={categoria}>
+              {categoria}
+            </option>
+          ))}
+        </select>
       </label>
 
       <label>

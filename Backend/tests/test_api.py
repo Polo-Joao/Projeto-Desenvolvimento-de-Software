@@ -126,7 +126,7 @@ class TestDoacoesAPI(unittest.TestCase):
 
     def test_imagem_e_obrigatoria_e_deve_ser_imagem(self):
         headers, _ = self.autenticar()
-        base = {"titulo": "Sofa", "descricao": "Sofa de 3 lugares", "categoria": "Moveis"}
+        base = {"titulo": "Sofa", "descricao": "Sofa de 3 lugares", "categoria": "Móveis"}
 
         sem_imagem = self.client.post("/doacoes", json=base, headers=headers)
         self.assertEqual(sem_imagem.status_code, 422)
@@ -151,7 +151,7 @@ class TestDoacoesAPI(unittest.TestCase):
         headers_ana, _ = self.autenticar("Ana", "ana@vizinhos.com")
         headers_beto, _ = self.autenticar("Beto", "beto@vizinhos.com")
 
-        payload = {"titulo": "Cadeira", "descricao": "Madeira boa", "categoria": "Moveis", "imagem": IMG}
+        payload = {"titulo": "Cadeira", "descricao": "Madeira boa", "categoria": "Móveis", "imagem": IMG}
         criada = self.client.post("/doacoes", json=payload, headers=headers_ana).json()
 
         # Outro usuário não pode excluir (403)
@@ -178,17 +178,25 @@ class TestDoacoesAPI(unittest.TestCase):
         )
         self.client.post(
             "/doacoes",
-            json={**base, "titulo": "Mesa", "categoria": "Moveis", "regiao": "Diadema"},
+            json={**base, "titulo": "Mesa", "categoria": "Móveis", "regiao": "Diadema"},
             headers=headers,
         )
 
         # Região fora do ABC na doação deve ser rejeitada (422)
         invalida = self.client.post(
             "/doacoes",
-            json={**base, "titulo": "Cadeira", "categoria": "Moveis", "regiao": "Osasco"},
+            json={**base, "titulo": "Cadeira", "categoria": "Móveis", "regiao": "Osasco"},
             headers=headers,
         )
         self.assertEqual(invalida.status_code, 422)
+
+        # Categoria fora da lista permitida deve ser rejeitada (422)
+        cat_invalida = self.client.post(
+            "/doacoes",
+            json={**base, "titulo": "Cadeira", "categoria": "Categoria Inventada", "regiao": "Santo André"},
+            headers=headers,
+        )
+        self.assertEqual(cat_invalida.status_code, 422)
 
         por_categoria = self.client.get("/doacoes", params={"categoria": "esport"}).json()
         self.assertEqual([d["titulo"] for d in por_categoria], ["Bike"])
@@ -203,7 +211,7 @@ class TestDoacoesAPI(unittest.TestCase):
         headers_ana, _ = self.autenticar("Ana", "ana@vizinhos.com")
         headers_beto, _ = self.autenticar("Beto", "beto@vizinhos.com")
 
-        payload = {"titulo": "Violao", "descricao": "Violao acustico", "categoria": "Musica", "imagem": IMG}
+        payload = {"titulo": "Violao", "descricao": "Violao acustico", "categoria": "Outros", "imagem": IMG}
         doacao = self.client.post("/doacoes", json=payload, headers=headers_ana).json()
         url = f"/doacoes/{doacao['id']}/mensagens"
 
@@ -263,7 +271,7 @@ class TestDoacoesAPI(unittest.TestCase):
 
         base = {"descricao": "Em bom estado", "imagem": IMG}
         self.client.post("/doacoes", json={**base, "titulo": "Bike da Ana", "categoria": "Esportes"}, headers=headers_ana)
-        self.client.post("/doacoes", json={**base, "titulo": "Mesa do Beto", "categoria": "Moveis"}, headers=headers_beto)
+        self.client.post("/doacoes", json={**base, "titulo": "Mesa do Beto", "categoria": "Móveis"}, headers=headers_beto)
 
         # Visitante acessa perfil público de Ana sem expor e-mail
         res = self.client.get(f"/usuarios/{ana['id']}")
@@ -278,6 +286,49 @@ class TestDoacoesAPI(unittest.TestCase):
         # Filtro usuario_id traz apenas as doações daquele usuário
         itens_beto = self.client.get("/doacoes", params={"usuario_id": beto["id"]}).json()
         self.assertEqual([d["titulo"] for d in itens_beto], ["Mesa do Beto"])
+
+    def test_denunciar_perfil_e_mensagem(self):
+        headers_ana, ana = self.autenticar("Ana", "ana@vizinhos.com")
+        headers_beto, beto = self.autenticar("Beto", "beto@vizinhos.com")
+
+        payload = {"titulo": "Mesa", "descricao": "Mesa de jantar", "categoria": "Móveis", "imagem": IMG}
+        doacao = self.client.post("/doacoes", json=payload, headers=headers_ana).json()
+        msg = self.client.post(
+            f"/doacoes/{doacao['id']}/mensagens", json={"texto": "Compro por R$ 50"}, headers=headers_beto
+        ).json()
+
+        denuncia = {"motivo": "spam", "detalhes": "Fica pedindo dinheiro"}
+
+        # Visitante não pode denunciar
+        self.assertEqual(self.client.post(f"/usuarios/{beto['id']}/denuncias", json=denuncia).status_code, 401)
+        self.assertEqual(self.client.post(f"/mensagens/{msg['id']}/denuncias", json=denuncia).status_code, 401)
+
+        # Ana denuncia o perfil e a mensagem de Beto
+        r_perfil = self.client.post(f"/usuarios/{beto['id']}/denuncias", json=denuncia, headers=headers_ana)
+        self.assertEqual(r_perfil.status_code, 201)
+        self.assertEqual(r_perfil.json()["tipo"], "perfil")
+
+        r_msg = self.client.post(f"/mensagens/{msg['id']}/denuncias", json=denuncia, headers=headers_ana)
+        self.assertEqual(r_msg.status_code, 201)
+        self.assertEqual(r_msg.json()["tipo"], "mensagem")
+
+        # Denúncia repetida retorna 409
+        repetida = self.client.post(f"/usuarios/{beto['id']}/denuncias", json=denuncia, headers=headers_ana)
+        self.assertEqual(repetida.status_code, 409)
+
+        # Não pode denunciar a si mesmo nem a própria mensagem
+        self.assertEqual(
+            self.client.post(f"/usuarios/{ana['id']}/denuncias", json=denuncia, headers=headers_ana).status_code, 400
+        )
+        self.assertEqual(
+            self.client.post(f"/mensagens/{msg['id']}/denuncias", json=denuncia, headers=headers_beto).status_code, 400
+        )
+
+        # Alvos inexistentes e motivo inválido
+        self.assertEqual(self.client.post("/usuarios/999/denuncias", json=denuncia, headers=headers_ana).status_code, 404)
+        self.assertEqual(self.client.post("/mensagens/999/denuncias", json=denuncia, headers=headers_ana).status_code, 404)
+        invalido = self.client.post(f"/usuarios/{beto['id']}/denuncias", json={"motivo": "xyz"}, headers=headers_ana)
+        self.assertEqual(invalido.status_code, 422)
 
     def test_cors_preflight_frontend(self):
         res = self.client.options(

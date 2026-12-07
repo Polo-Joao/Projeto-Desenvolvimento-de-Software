@@ -13,6 +13,19 @@ CidadeABC = Literal[
     "Rio Grande da Serra",
 ]
 
+CategoriaDoacao = Literal[
+    "Roupas e Calçados",
+    "Móveis",
+    "Eletrodomésticos",
+    "Eletrônicos",
+    "Livros",
+    "Brinquedos",
+    "Esportes",
+    "Utensílios de Casa",
+    "Infantil e Bebê",
+    "Outros",
+]
+
 
 class UsuarioCreate(BaseModel):
     nome: str = Field(min_length=2, max_length=100)
@@ -50,7 +63,7 @@ class AuthResponse(BaseModel):
 class DoacaoCreate(BaseModel):
     titulo: str = Field(min_length=3, max_length=100)
     descricao: str = Field(min_length=5, max_length=500)
-    categoria: str = Field(min_length=3, max_length=50)
+    categoria: CategoriaDoacao
     regiao: CidadeABC | None = None
     # shortcut: imagem como data URL (base64) no próprio JSON, limite ~1,5 MB; trocar por upload de arquivo se crescer
     imagem: str = Field(
@@ -61,6 +74,7 @@ class DoacaoCreate(BaseModel):
 
 class DoacaoResponse(DoacaoCreate):
     id: int
+    categoria: str  # doações antigas podem ter texto livre
     regiao: str | None = None  # doações antigas podem ter texto livre
     imagem: str | None = None  # doações antigas podem não ter imagem
     usuario_id: int | None = None
@@ -73,6 +87,23 @@ class DoacaoResponse(DoacaoCreate):
 
 class MensagemCreate(BaseModel):
     texto: str = Field(min_length=1, max_length=500)
+
+
+MotivoDenuncia = Literal["spam", "ofensivo", "golpe", "outro"]
+
+
+class DenunciaCreate(BaseModel):
+    motivo: MotivoDenuncia
+    detalhes: str | None = Field(default=None, max_length=300)
+
+
+class DenunciaResponse(BaseModel):
+    id: int
+    tipo: str
+    motivo: str
+    criada_em: datetime
+
+    model_config = {"from_attributes": True}
 
 
 class MensagemResponse(BaseModel):

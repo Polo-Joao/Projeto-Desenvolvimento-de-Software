@@ -119,6 +119,19 @@ export const enviarMensagem = (doacaoId, texto) =>
     body: JSON.stringify({ texto }),
   });
 
+const enviarDenuncia = (caminho, dados) =>
+  requisitar(caminho, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dados),
+  });
+
+export const denunciarPerfil = (usuarioId, dados) =>
+  enviarDenuncia(`/usuarios/${usuarioId}/denuncias`, dados);
+
+export const denunciarMensagem = (mensagemId, dados) =>
+  enviarDenuncia(`/mensagens/${mensagemId}/denuncias`, dados);
+
 export function urlWebSocket(caminho) {
   const token = obterSessao()?.token;
   const base = API_URL.replace(/^http/, "ws");

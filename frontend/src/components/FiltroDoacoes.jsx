@@ -1,3 +1,4 @@
+import { CATEGORIAS_DOACAO } from "../constants/categorias";
 import { CIDADES_ABC } from "../constants/regioes";
 
 function FiltroDoacoes({ filtros, aoMudar }) {
@@ -12,7 +13,14 @@ function FiltroDoacoes({ filtros, aoMudar }) {
 
       <label>
         Categoria
-        <input name="categoria" value={filtros.categoria} onChange={atualizar} />
+        <select name="categoria" value={filtros.categoria} onChange={atualizar}>
+          <option value="">Todas as categorias</option>
+          {CATEGORIAS_DOACAO.map((categoria) => (
+            <option key={categoria} value={categoria}>
+              {categoria}
+            </option>
+          ))}
+        </select>
       </label>
 
       <label>

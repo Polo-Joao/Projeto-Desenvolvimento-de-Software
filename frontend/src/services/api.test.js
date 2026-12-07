@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import {
   criarDoacao,
+  denunciarMensagem,
+  denunciarPerfil,
   enviarMensagem,
   excluirDoacao,
   listarDoacoes,
@@ -97,6 +99,22 @@ describe("services/api", () => {
 
     const wsUrl = urlWebSocket("/ws/doacoes/5/mensagens");
     assert.match(wsUrl, /^ws:\/\/.*\/ws\/doacoes\/5\/mensagens\?token=2\.xyz$/);
+  });
+
+  it("denunciarPerfil e denunciarMensagem enviam POST com motivo", async () => {
+    const chamadas = [];
+    globalThis.fetch = async (url, opcoes) => {
+      chamadas.push({ url, opcoes });
+      return { ok: true, json: async () => ({ id: 1, tipo: "perfil", motivo: "spam" }) };
+    };
+
+    await denunciarPerfil(2, { motivo: "spam", detalhes: null });
+    await denunciarMensagem(9, { motivo: "ofensivo", detalhes: "xingou" });
+
+    assert.match(chamadas[0].url, /\/usuarios\/2\/denuncias$/);
+    assert.match(chamadas[1].url, /\/mensagens\/9\/denuncias$/);
+    assert.equal(chamadas[1].opcoes.method, "POST");
+    assert.deepEqual(JSON.parse(chamadas[1].opcoes.body), { motivo: "ofensivo", detalhes: "xingou" });
   });
 
   it("excluirDoacao envia DELETE e aceita resposta 204", async () => {

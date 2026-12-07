@@ -16,6 +16,8 @@ from app.auth import (
 from app.database import SessionLocal, get_db
 from app.schemas import (
     AuthResponse,
+    DenunciaCreate,
+    DenunciaResponse,
     DoacaoCreate,
     DoacaoResponse,
     LoginRequest,
@@ -197,6 +199,77 @@ async def enviar_mensagem(
             salas_conversa[doacao_id].discard(ws)
 
     return mensagem
+
+
+def registrar_denuncia(
+    db: Session,
+    denunciante: models.Usuario,
+    denunciado_id: int,
+    tipo: str,
+    dados: DenunciaCreate,
+    mensagem: models.Mensagem | None = None,
+) -> models.Denuncia:
+    mensagem_id = mensagem.id if mensagem else None
+    repetida = (
+        db.query(models.Denuncia)
+        .filter(
+            models.Denuncia.denunciante_id == denunciante.id,
+            models.Denuncia.usuario_denunciado_id == denunciado_id,
+            models.Denuncia.tipo == tipo,
+            models.Denuncia.mensagem_id == mensagem_id,
+        )
+        .first()
+    )
+    if repetida:
+        raise HTTPException(status_code=409, detail="Você já enviou uma denúncia sobre isso.")
+
+    denuncia = models.Denuncia(
+        denunciante_id=denunciante.id,
+        usuario_denunciado_id=denunciado_id,
+        tipo=tipo,
+        mensagem_id=mensagem_id,
+        mensagem_texto=mensagem.texto if mensagem else None,
+        motivo=dados.motivo,
+        detalhes=(dados.detalhes or "").strip() or None,
+    )
+    db.add(denuncia)
+    db.commit()
+    db.refresh(denuncia)
+    return denuncia
+
+
+# Denuncia um perfil (apenas usuários logados)
+@app.post("/usuarios/{usuario_id}/denuncias", response_model=DenunciaResponse, status_code=201)
+def denunciar_perfil(
+    usuario_id: int,
+    dados: DenunciaCreate,
+    usuario: models.Usuario = Depends(obter_usuario_atual),
+    db: Session = Depends(get_db),
+):
+    alvo = db.get(models.Usuario, usuario_id)
+    if alvo is None:
+        raise HTTPException(status_code=404, detail="Perfil não encontrado.")
+    if alvo.id == usuario.id:
+        raise HTTPException(status_code=400, detail="Você não pode denunciar o próprio perfil.")
+
+    return registrar_denuncia(db, usuario, alvo.id, "perfil", dados)
+
+
+# Denuncia uma mensagem (apenas usuários logados)
+@app.post("/mensagens/{mensagem_id}/denuncias", response_model=DenunciaResponse, status_code=201)
+def denunciar_mensagem(
+    mensagem_id: int,
+    dados: DenunciaCreate,
+    usuario: models.Usuario = Depends(obter_usuario_atual),
+    db: Session = Depends(get_db),
+):
+    mensagem = db.get(models.Mensagem, mensagem_id)
+    if mensagem is None:
+        raise HTTPException(status_code=404, detail="Mensagem não encontrada.")
+    if mensagem.autor_id == usuario.id:
+        raise HTTPException(status_code=400, detail="Você não pode denunciar a própria mensagem.")
+
+    return registrar_denuncia(db, usuario, mensagem.autor_id, "mensagem", dados, mensagem)
 
 
 # Canal em tempo real para receber novas mensagens da doação
